@@ -21,8 +21,8 @@ Las pruebas se hicieron entre el 16 y el 19 de diciembre de 2026.
 
 | Prueba | Resultado |
 |---|---|
-| `php -l` sobre los 112 archivos `.php` de `app/` | 0 errores |
-| `node --check` sobre los 11 `.js` de `public/` | 0 errores |
+| `php -l` sobre los 111 archivos `.php` de `app/` y `public/` | 0 errores |
+| `node --check` sobre los 12 `.js` de `public/` (incluido `sw.js`) | 0 errores |
 | `php spark routes` | Todas las rutas cargan; 14 rutas relacionadas con grupos |
 | `php spark migrate` | Migraciones `CreateCoreTables`, `AddCredentialOwner` y `CreateDeviceGroups` aplicadas |
 | `database.sql` importado en base vacía | 14 tablas creadas, `INSERT` de ajustes correcto |

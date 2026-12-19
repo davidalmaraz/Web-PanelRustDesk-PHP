@@ -221,8 +221,8 @@ Todo lo que está aquí se probó antes de publicar. El entorno exacto y la list
 
 | Qué | Dónde / con qué | Resultado |
 |---|---|---|
-| Sintaxis PHP | 112 archivos, `php -l`, PHP 8.5.13 | 0 errores |
-| Sintaxis JS | 11 archivos, `node --check`, Node 26.3.0 | 0 errores |
+| Sintaxis PHP | 111 archivos, `php -l`, PHP 8.5.13 | 0 errores |
+| Sintaxis JS | 12 archivos, `node --check`, Node 26.3.0 | 0 errores |
 | Protocolo RustDesk | `curl` contra el servidor, cliente RustDesk 1.5.5+73 | login, sysinfo, heartbeat, libreta legacy/nueva, tags, grupos, auditoría y logout responden según el contrato |
 | Panel en navegador | Chromium 1255 headless (Playwright/CDP), 1440×900 y 390×844 | login, dashboard, equipos, baúl (crear/revelar/borrar), libreta, grupos (crear/asignar/compartir/eliminar), usuarios, auditoría, ajustes, tema y PWA sin errores propios |
 | Seguridad | pruebas HTTP dirigidas | 6.º login fallido con mayúsculas → 429; usuario B no ve credenciales de A (404 al revelar); logout sin bearer no revoca; cambio de contraseña deja token viejo en 401; 403 en grupo ajeno; 409 en nombre duplicado; throttle 60/min por UUID y 429 al rotar UUIDs |

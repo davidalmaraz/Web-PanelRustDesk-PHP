@@ -56,7 +56,7 @@ Pro, estrategias ni grabación. Más detalle en el README y en `docs/PRUEBAS.md`
 
 ## Pruebas
 
-Ver `docs/PRUEBAS.md`: 112 archivos PHP y 11 JS sin errores de sintaxis, API probada con `curl`
+Ver `docs/PRUEBAS.md`: 111 archivos PHP y 12 JS sin errores de sintaxis, API probada con `curl`
 contra el protocolo de RustDesk 1.5.5, panel probado en Chromium 1255 headless (1440×900 y
 390×844), casos de seguridad dirigidos, importación de `database.sql` en MariaDB 11.8.10 y
 despliegue real en nginx + PHP detrás de Cloudflare con CSP activa.
