@@ -10,7 +10,7 @@ class Settings extends BasePanelController
     public function index()
     {
         return $this->render('panel/settings', [
-            'title'  => 'Ajustes',
+            'title'  => lang('Messages.settings_title'),
             'active' => 'settings',
         ]);
     }

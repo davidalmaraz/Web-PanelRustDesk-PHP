@@ -1,6 +1,7 @@
 // pages/settings.js — carga, edición y guardado de ajustes del panel.
 
 import { api, url } from '../api.js';
+import { t } from '../i18n.js';
 import { toast, copyText } from '../ui.js';
 
 export function init() {
@@ -21,6 +22,7 @@ export function init() {
     const siteNameInput = document.getElementById('set-site-name');
     const publicUrlInput = document.getElementById('set-public-url');
     const themeSelect = document.getElementById('set-theme-default');
+    const defaultLanguageSelect = document.getElementById('set-default-language');
     const thresholdInput = document.getElementById('set-threshold');
     const retentionInput = document.getElementById('set-retention');
     const sysinfoInput = document.getElementById('set-sysinfo');
@@ -52,6 +54,13 @@ export function init() {
         if (themeSelect) {
             themeSelect.value = settings.theme_default === 'light' ? 'light' : 'dark';
         }
+        if (defaultLanguageSelect) {
+            const value = typeof settings.default_language === 'string' && settings.default_language !== ''
+                ? settings.default_language
+                : 'es';
+            const hasOption = Array.from(defaultLanguageSelect.options).some((option) => option.value === value);
+            defaultLanguageSelect.value = hasOption ? value : 'es';
+        }
         if (thresholdInput) {
             thresholdInput.value = settings.online_threshold_seconds ?? '';
         }
@@ -80,7 +89,7 @@ export function init() {
                 api.get('panel/api/stats').catch(() => null),
             ]);
             if (!settings || typeof settings !== 'object') {
-                throw new Error('Respuesta inesperada del servidor.');
+                throw new Error(t('err_unexpected_response'));
             }
             fill(settings);
             if (apiUrlInput) {
@@ -93,7 +102,7 @@ export function init() {
                 saveButton.disabled = false;
             }
         } catch (error) {
-            showAlert(error && error.message ? error.message : 'No se pudieron cargar los ajustes.');
+            showAlert(error && error.message ? error.message : t('set_load_error'));
             if (apiUrlInput) {
                 apiUrlInput.value = defaultApiUrl();
             }
@@ -112,25 +121,26 @@ export function init() {
             audit_retention_days: Number(retentionInput.value),
             sysinfo_version: Number(sysinfoInput.value),
             theme_default: themeSelect.value === 'light' ? 'light' : 'dark',
+            default_language: defaultLanguageSelect ? defaultLanguageSelect.value : 'es',
         };
 
         if (!payload.site_name) {
-            toast('El nombre del sitio es obligatorio', 'warning');
+            toast(t('set_site_name_required'), 'warning');
             siteNameInput.focus();
             return;
         }
         if (!Number.isFinite(payload.online_threshold_seconds) || payload.online_threshold_seconds < 1) {
-            toast('Indica un umbral de equipo en línea válido', 'warning');
+            toast(t('set_threshold_invalid'), 'warning');
             thresholdInput.focus();
             return;
         }
         if (!Number.isFinite(payload.audit_retention_days) || payload.audit_retention_days < 1) {
-            toast('Indica una retención de auditoría válida', 'warning');
+            toast(t('set_retention_invalid'), 'warning');
             retentionInput.focus();
             return;
         }
         if (!Number.isFinite(payload.sysinfo_version) || payload.sysinfo_version < 1) {
-            toast('Indica una versión de sysinfo válida', 'warning');
+            toast(t('set_sysinfo_invalid'), 'warning');
             sysinfoInput.focus();
             return;
         }
@@ -142,7 +152,7 @@ export function init() {
             const updated = await api.put('panel/api/settings', payload);
             const merged = updated && typeof updated === 'object' ? { ...payload, ...updated } : payload;
             fill(merged);
-            toast('Ajustes guardados', 'success');
+            toast(t('toast_settings_saved'), 'success');
             try {
                 const stats = await api.get('panel/api/stats');
                 if (apiUrlInput && stats && stats.api_url) {
@@ -152,7 +162,7 @@ export function init() {
                 // La URL de la API se actualizará en la próxima carga.
             }
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudieron guardar los ajustes', 'error');
+            toast(error && error.message ? error.message : t('set_save_error'), 'error');
         } finally {
             if (saveButton) {
                 saveButton.disabled = false;
@@ -166,7 +176,7 @@ export function init() {
 
     copyButton?.addEventListener('click', () => {
         const value = apiUrlInput ? apiUrlInput.value : '';
-        copyText(value, 'URL de la API copiada');
+        copyText(value, t('toast_api_url_copied'));
     });
 
     load();

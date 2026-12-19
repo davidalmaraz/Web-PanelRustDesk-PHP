@@ -1,6 +1,7 @@
 // pages/groups.js — grupos de equipos: CRUD, asignación de equipos y compartición.
 
 import { api, normalizeList } from '../api.js';
+import { t, currentLocale } from '../i18n.js';
 import {
     escapeHtml,
     icon,
@@ -13,10 +14,10 @@ import {
 } from '../ui.js';
 
 const RULE_ORDER = [1, 2, 3];
-const RULE_LABELS = {
-    1: 'Lectura',
-    2: 'Lectura/Escritura',
-    3: 'Control total',
+const RULE_LABEL_KEYS = {
+    1: 'grp_rule_read',
+    2: 'grp_rule_write',
+    3: 'grp_rule_full',
 };
 
 function normalizeRule(value) {
@@ -25,12 +26,12 @@ function normalizeRule(value) {
 }
 
 function ruleLabel(value) {
-    return RULE_LABELS[normalizeRule(value)];
+    return t(RULE_LABEL_KEYS[normalizeRule(value)]);
 }
 
 function ruleOptionsHtml(selected) {
     const current = normalizeRule(selected);
-    return RULE_ORDER.map((rule) => `<option value="${rule}"${rule === current ? ' selected' : ''}>${escapeHtml(RULE_LABELS[rule])}</option>`).join('');
+    return RULE_ORDER.map((rule) => `<option value="${rule}"${rule === current ? ' selected' : ''}>${escapeHtml(ruleLabel(rule))}</option>`).join('');
 }
 
 function canManage(group) {
@@ -65,7 +66,7 @@ function peerTitle(peer) {
     if (hostname) {
         return hostname;
     }
-    return peer.peer_id ? `Equipo ${peer.peer_id}` : 'Equipo';
+    return peer.peer_id ? t('grp_peer_title_id', { id: peer.peer_id }) : t('common_device');
 }
 
 function peerMeta(peer) {
@@ -122,14 +123,14 @@ export function init() {
     /* ------------------------------------------------------------------ */
 
     function tableHeadHtml() {
-        const ownerHead = isAdmin ? '<th scope="col">Propietario</th>' : '';
+        const ownerHead = isAdmin ? `<th scope="col">${escapeHtml(t('grp_col_owner'))}</th>` : '';
         return `<thead>
                 <tr>
-                    <th scope="col">Grupo</th>
-                    <th scope="col">Equipos</th>
-                    <th scope="col">Compartido con</th>
+                    <th scope="col">${escapeHtml(t('common_group'))}</th>
+                    <th scope="col">${escapeHtml(t('common_devices'))}</th>
+                    <th scope="col">${escapeHtml(t('grp_shared_with'))}</th>
                     ${ownerHead}
-                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                    <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                 </tr>
             </thead>`;
     }
@@ -151,9 +152,9 @@ export function init() {
         tableWrap.innerHTML = `
             <div class="empty">
                 <span class="empty-icon">${icon('alert')}</span>
-                <p class="empty-title">No se pudieron cargar los grupos</p>
+                <p class="empty-title">${escapeHtml(t('grp_error_title'))}</p>
                 <p class="empty-text">${escapeHtml(message)}</p>
-                <button type="button" class="btn btn-secondary" data-group-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                <button type="button" class="btn btn-secondary" data-group-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
             </div>`;
     }
 
@@ -162,16 +163,16 @@ export function init() {
             tableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('groups')}</span>
-                    <p class="empty-title">Todavía no hay grupos</p>
-                    <p class="empty-text">Crea un grupo para reunir equipos de tu libreta y compartirlos con otros usuarios.</p>
-                    <button type="button" class="btn btn-primary" data-group-action="new">${icon('plus', 'icon icon-sm')}<span>Nuevo grupo</span></button>
+                    <p class="empty-title">${escapeHtml(t('grp_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('grp_empty_text'))}</p>
+                    <button type="button" class="btn btn-primary" data-group-action="new">${icon('plus', 'icon icon-sm')}<span>${escapeHtml(t('grp_new'))}</span></button>
                 </div>`;
             return;
         }
 
         const rows = state.groups.map((group) => {
             const id = escapeHtml(String(group.id ?? ''));
-            const name = String(group.name || 'Sin nombre');
+            const name = String(group.name || t('common_no_name'));
             const titleAttr = escapeHtml(name);
             const note = String(group.note || '').trim();
             const owner = isObject(group.owner) && group.owner.username ? String(group.owner.username) : '—';
@@ -181,9 +182,9 @@ export function init() {
 
             const actions = manageable
                 ? `<div class="cell-actions-inner">
-                        <button type="button" class="icon-btn icon-btn-sm" data-group-action="manage" data-group-id="${id}" aria-label="Gestionar grupo ${titleAttr}" title="Gestionar grupo">${icon('groups', 'icon icon-sm')}</button>
-                        <button type="button" class="icon-btn icon-btn-sm" data-group-action="edit" data-group-id="${id}" aria-label="Editar grupo ${titleAttr}" title="Editar grupo">${icon('edit', 'icon icon-sm')}</button>
-                        <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-group-action="delete" data-group-id="${id}" aria-label="Eliminar grupo ${titleAttr}" title="Eliminar grupo">${icon('trash', 'icon icon-sm')}</button>
+                        <button type="button" class="icon-btn icon-btn-sm" data-group-action="manage" data-group-id="${id}" aria-label="${escapeHtml(t('grp_manage_aria', { name }))}" title="${escapeHtml(t('grp_manage_title'))}">${icon('groups', 'icon icon-sm')}</button>
+                        <button type="button" class="icon-btn icon-btn-sm" data-group-action="edit" data-group-id="${id}" aria-label="${escapeHtml(t('grp_edit_aria', { name }))}" title="${escapeHtml(t('grp_edit_title'))}">${icon('edit', 'icon icon-sm')}</button>
+                        <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-group-action="delete" data-group-id="${id}" aria-label="${escapeHtml(t('grp_delete_aria', { name }))}" title="${escapeHtml(t('grp_delete_title'))}">${icon('trash', 'icon icon-sm')}</button>
                     </div>`
                 : '<span class="text-muted">—</span>';
 
@@ -220,7 +221,7 @@ export function init() {
             if (seq !== state.seq) {
                 return;
             }
-            const message = error && error.message ? error.message : 'Error desconocido.';
+            const message = error && error.message ? error.message : t('err_unknown');
             if (background) {
                 toast(message, 'error');
             } else {
@@ -238,22 +239,22 @@ export function init() {
         const current = group || { name: '', note: '' };
 
         openModal({
-            title: isEdit ? 'Editar grupo' : 'Nuevo grupo',
+            title: isEdit ? t('grp_edit_title') : t('grp_new'),
             size: 'md',
             body: `<form id="group-form" class="form-stack">
                 <div class="field">
-                    <label for="gf-name">Nombre</label>
+                    <label for="gf-name">${escapeHtml(t('common_name'))}</label>
                     <input class="input" id="gf-name" name="name" type="text" value="${escapeHtml(current.name || '')}" required maxlength="120" autocomplete="off" data-autofocus>
-                    <p class="hint">Obligatorio, máximo 120 caracteres. No puede repetirse entre tus grupos.</p>
+                    <p class="hint">${escapeHtml(t('grp_name_hint'))}</p>
                 </div>
                 <div class="field">
-                    <label for="gf-note">Nota</label>
+                    <label for="gf-note">${escapeHtml(t('common_note'))}</label>
                     <input class="input" id="gf-note" name="note" type="text" value="${escapeHtml(current.note || '')}" maxlength="255" autocomplete="off">
-                    <p class="hint">Opcional, máximo 255 caracteres.</p>
+                    <p class="hint">${escapeHtml(t('grp_note_hint'))}</p>
                 </div>
                 <div class="modal-inline-actions">
-                    <button type="button" class="btn btn-secondary" data-modal-cancel>Cancelar</button>
-                    <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar cambios' : 'Crear grupo'}</button>
+                    <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHtml(t('common_cancel'))}</button>
+                    <button type="submit" class="btn btn-primary">${escapeHtml(isEdit ? t('common_save') : t('grp_create'))}</button>
                 </div>
             </form>`,
             onMount(el, close) {
@@ -265,7 +266,7 @@ export function init() {
                     const name = String(data.get('name') || '').trim();
                     const note = String(data.get('note') || '').trim();
                     if (name === '') {
-                        toast('El nombre del grupo es obligatorio', 'warning');
+                        toast(t('grp_name_required'), 'warning');
                         form.querySelector('#gf-name')?.focus();
                         return;
                     }
@@ -276,15 +277,15 @@ export function init() {
                     try {
                         if (isEdit) {
                             await api.put(`panel/api/groups/${encodeURIComponent(current.id)}`, { name, note });
-                            toast('Grupo actualizado', 'success');
+                            toast(t('toast_group_updated'), 'success');
                         } else {
                             await api.post('panel/api/groups', { name, note });
-                            toast('Grupo creado', 'success');
+                            toast(t('toast_group_created'), 'success');
                         }
                         close('saved');
                         load({ background: true });
                     } catch (error) {
-                        toast(error && error.message ? error.message : 'No se pudo guardar el grupo', 'error');
+                        toast(error && error.message ? error.message : t('grp_err_save'), 'error');
                         if (submit) {
                             submit.disabled = false;
                         }
@@ -295,11 +296,11 @@ export function init() {
     }
 
     async function deleteGroup(group) {
-        const name = String(group.name || 'este grupo');
+        const name = String(group.name || t('grp_this_group'));
         const confirmed = await confirmDialog({
-            title: 'Eliminar grupo',
-            message: `¿Eliminar el grupo «${name}»? Se quitarán sus equipos y los accesos compartidos. Esta acción no se puede deshacer.`,
-            confirmText: 'Eliminar grupo',
+            title: t('grp_delete_title'),
+            message: t('grp_delete_message', { name }),
+            confirmText: t('grp_delete_title'),
             danger: true,
         });
         if (!confirmed) {
@@ -307,10 +308,10 @@ export function init() {
         }
         try {
             await api.del(`panel/api/groups/${encodeURIComponent(group.id)}`);
-            toast('Grupo eliminado', 'success');
+            toast(t('toast_group_deleted'), 'success');
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo eliminar el grupo', 'error');
+            toast(error && error.message ? error.message : t('grp_err_delete'), 'error');
         }
     }
 
@@ -352,7 +353,7 @@ export function init() {
             }
             map.set(key, peer);
         });
-        return Array.from(map.values()).sort((a, b) => peerTitle(a).localeCompare(peerTitle(b), 'es', { sensitivity: 'base' }));
+        return Array.from(map.values()).sort((a, b) => peerTitle(a).localeCompare(peerTitle(b), currentLocale(), { sensitivity: 'base' }));
     }
 
     function visiblePeers() {
@@ -378,21 +379,21 @@ export function init() {
     }
 
     function peerCountText() {
-        return `${selectedPeers.size} de ${peerUniverse().length} seleccionados`;
+        return t('grp_peers_selected', { selected: selectedPeers.size, total: peerUniverse().length });
     }
 
     function peerListHtml(list) {
         if (!peerUniverse().length) {
             return `<div class="empty empty-sm">
                 <span class="empty-icon">${icon('devices')}</span>
-                <p class="empty-title">No hay equipos en tu libreta</p>
-                <p class="empty-text">Importa equipos a la libreta para poder agruparlos.</p>
+                <p class="empty-title">${escapeHtml(t('grp_no_peers_title'))}</p>
+                <p class="empty-text">${escapeHtml(t('grp_no_peers_text'))}</p>
             </div>`;
         }
         if (!list.length) {
             return `<div class="empty empty-sm">
-                <p class="empty-title">Sin resultados</p>
-                <p class="empty-text">Ningún equipo coincide con «${escapeHtml(peerQuery.trim())}».</p>
+                <p class="empty-title">${escapeHtml(t('common_no_results'))}</p>
+                <p class="empty-text">${escapeHtml(t('grp_peers_no_match', { q: peerQuery.trim() }))}</p>
             </div>`;
         }
         return list.map((peer) => {
@@ -402,7 +403,7 @@ export function init() {
             const tags = peerTags(peer);
             const checked = selectedPeers.has(id);
             return `<label class="peer-pick">
-                <input type="checkbox" value="${escapeHtml(id)}" data-peer-id="${escapeHtml(id)}" aria-label="Seleccionar ${escapeHtml(title)}"${checked ? ' checked' : ''}>
+                <input type="checkbox" value="${escapeHtml(id)}" data-peer-id="${escapeHtml(id)}" aria-label="${escapeHtml(t('grp_select_peer_aria', { title }))}"${checked ? ' checked' : ''}>
                 <span class="peer-pick-main">
                     <span class="peer-pick-name">${escapeHtml(title)}</span>
                     ${meta ? `<span class="peer-pick-meta">${escapeHtml(meta)}</span>` : ''}
@@ -415,23 +416,23 @@ export function init() {
     function peersPanelHtml() {
         return `<div class="drawer-section">
             <div class="drawer-section-head">
-                <h3>Equipos del grupo</h3>
+                <h3>${escapeHtml(t('grp_peers_panel_title'))}</h3>
                 <span class="text-muted" id="gg-peer-count">${escapeHtml(peerCountText())}</span>
             </div>
             <div class="drawer-toolbar">
                 <div class="search-field">
                     ${icon('search')}
-                    <label class="sr-only" for="gg-peer-search">Buscar equipos de la libreta</label>
-                    <input type="search" id="gg-peer-search" value="${escapeHtml(peerQuery)}" placeholder="Buscar por alias, ID, hostname o etiqueta…" autocomplete="off" data-group-peer-search>
+                    <label class="sr-only" for="gg-peer-search">${escapeHtml(t('grp_peers_search_label'))}</label>
+                    <input type="search" id="gg-peer-search" value="${escapeHtml(peerQuery)}" placeholder="${escapeHtml(t('ab_search_placeholder'))}" autocomplete="off" data-group-peer-search>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" data-group-action="select-all">Seleccionar todos</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-group-action="select-none">Quitar selección</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-group-action="select-all">${escapeHtml(t('grp_select_all'))}</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-group-action="select-none">${escapeHtml(t('grp_select_none'))}</button>
             </div>
-            <div class="peer-pick-list" id="gg-peer-list" role="group" aria-label="Equipos de la libreta">
+            <div class="peer-pick-list" id="gg-peer-list" role="group" aria-label="${escapeHtml(t('ab_peers_title'))}">
                 ${peerListHtml(visiblePeers())}
             </div>
             <div class="form-actions form-actions-end">
-                <button type="button" class="btn btn-primary" data-group-action="save-peers">Guardar equipos</button>
+                <button type="button" class="btn btn-primary" data-group-action="save-peers">${escapeHtml(t('grp_save_peers'))}</button>
             </div>
         </div>`;
     }
@@ -444,18 +445,18 @@ export function init() {
             const userId = String(share.user_id ?? '');
             const username = String(share.username || '');
             const displayName = String(share.display_name || '').trim();
-            const label = username || displayName || 'usuario';
+            const label = username || displayName || t('common_user_lower');
             const rule = normalizeRule(share.rule);
             return `<tr>
                 <td>
-                    <span class="cell-main">${escapeHtml(displayName || username || 'Usuario')}</span>
+                    <span class="cell-main">${escapeHtml(displayName || username || t('common_user'))}</span>
                     ${username ? `<span class="cell-sub">@${escapeHtml(username)}</span>` : ''}
                 </td>
                 <td><span class="badge badge-neutral">${escapeHtml(ruleLabel(rule))}</span></td>
                 <td class="cell-actions">
                     <div class="groups-share-actions">
-                        <select class="select input-sm" data-group-rule data-user-id="${escapeHtml(userId)}" aria-label="Permiso de ${escapeHtml(label)}">${ruleOptionsHtml(rule)}</select>
-                        <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-group-action="remove-share" data-user-id="${escapeHtml(userId)}" aria-label="Quitar acceso a ${escapeHtml(label)}" title="Quitar acceso">${icon('trash', 'icon icon-sm')}</button>
+                        <select class="select input-sm" data-group-rule data-user-id="${escapeHtml(userId)}" aria-label="${escapeHtml(t('grp_share_rule_aria', { label }))}">${ruleOptionsHtml(rule)}</select>
+                        <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-group-action="remove-share" data-user-id="${escapeHtml(userId)}" aria-label="${escapeHtml(t('grp_share_remove_aria', { label }))}" title="${escapeHtml(t('grp_share_remove_title'))}">${icon('trash', 'icon icon-sm')}</button>
                     </div>
                 </td>
             </tr>`;
@@ -468,9 +469,9 @@ export function init() {
                     <table class="table">
                         <thead>
                             <tr>
-                                <th scope="col">Usuario</th>
-                                <th scope="col">Permiso</th>
-                                <th scope="col"><span class="sr-only">Acciones</span></th>
+                                <th scope="col">${escapeHtml(t('common_username'))}</th>
+                                <th scope="col">${escapeHtml(t('grp_rule_label'))}</th>
+                                <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                             </tr>
                         </thead>
                         <tbody>${sharesRowsHtml()}</tbody>
@@ -478,8 +479,8 @@ export function init() {
                 </div>`
             : `<div class="empty empty-sm">
                     <span class="empty-icon">${icon('users')}</span>
-                    <p class="empty-title">Aún no compartes este grupo</p>
-                    <p class="empty-text">Elige un usuario y un permiso para darle acceso a estos equipos.</p>
+                    <p class="empty-title">${escapeHtml(t('grp_shares_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('grp_shares_empty_text'))}</p>
                 </div>`;
 
         const sharedIds = new Set(drawerShares.filter((share) => isObject(share)).map((share) => String(share.user_id ?? '')));
@@ -496,29 +497,29 @@ export function init() {
         const addForm = userOptions !== ''
             ? `<form id="gg-share-form" class="groups-share-add">
                     <div class="field">
-                        <label for="gg-share-user">Usuario</label>
+                        <label for="gg-share-user">${escapeHtml(t('common_username'))}</label>
                         <select class="select" id="gg-share-user" name="user_id" required>${userOptions}</select>
                     </div>
                     <div class="field">
-                        <label for="gg-share-rule">Permiso</label>
+                        <label for="gg-share-rule">${escapeHtml(t('grp_rule_label'))}</label>
                         <select class="select" id="gg-share-rule" name="rule">${ruleOptionsHtml(1)}</select>
                     </div>
-                    <button type="submit" class="btn btn-primary">${icon('plus', 'icon icon-sm')}<span>Compartir</span></button>
+                    <button type="submit" class="btn btn-primary">${icon('plus', 'icon icon-sm')}<span>${escapeHtml(t('grp_share_button'))}</span></button>
                 </form>`
-            : '<p class="hint">No quedan usuarios disponibles para compartir este grupo.</p>';
+            : `<p class="hint">${escapeHtml(t('grp_no_users_available'))}</p>`;
 
         return `<div class="drawer-section">
                 <div class="drawer-section-head">
-                    <h3>Compartido con</h3>
+                    <h3>${escapeHtml(t('grp_shared_with'))}</h3>
                 </div>
                 ${table}
             </div>
             <div class="drawer-section">
                 <div class="drawer-section-head">
-                    <h3>Compartir con otro usuario</h3>
+                    <h3>${escapeHtml(t('grp_share_with_title'))}</h3>
                 </div>
                 ${addForm}
-                <p class="hint">Lectura: solo consulta los equipos. Lectura/Escritura: puede editarlos. Control total: puede gestionarlos como el propietario.</p>
+                <p class="hint">${escapeHtml(t('grp_rule_hint'))}</p>
             </div>`;
     }
 
@@ -527,12 +528,12 @@ export function init() {
             return;
         }
         const group = drawerGroup || {};
-        const name = String(group.name || 'Grupo');
-        drawer.setTitle('Gestionar grupo', `${name} · ${countOf(group.peers_count)} equipos`);
+        const name = String(group.name || t('common_group'));
+        drawer.setTitle(t('grp_manage_title'), t('grp_drawer_subtitle', { name, count: countOf(group.peers_count) }));
         drawer.body.innerHTML = `
-            <div class="tabs groups-tabs" role="tablist" aria-label="Secciones del grupo">
-                <button type="button" class="tab${activeTab === 'peers' ? ' is-active' : ''}" role="tab" id="gg-tab-peers" aria-controls="gg-panel-peers" aria-selected="${activeTab === 'peers' ? 'true' : 'false'}" data-group-tab="peers">Equipos</button>
-                <button type="button" class="tab${activeTab === 'shares' ? ' is-active' : ''}" role="tab" id="gg-tab-shares" aria-controls="gg-panel-shares" aria-selected="${activeTab === 'shares' ? 'true' : 'false'}" data-group-tab="shares">Compartir</button>
+            <div class="tabs groups-tabs" role="tablist" aria-label="${escapeHtml(t('grp_tabs_aria'))}">
+                <button type="button" class="tab${activeTab === 'peers' ? ' is-active' : ''}" role="tab" id="gg-tab-peers" aria-controls="gg-panel-peers" aria-selected="${activeTab === 'peers' ? 'true' : 'false'}" data-group-tab="peers">${escapeHtml(t('common_devices'))}</button>
+                <button type="button" class="tab${activeTab === 'shares' ? ' is-active' : ''}" role="tab" id="gg-tab-shares" aria-controls="gg-panel-shares" aria-selected="${activeTab === 'shares' ? 'true' : 'false'}" data-group-tab="shares">${escapeHtml(t('grp_share_button'))}</button>
             </div>
             <section class="drawer-panel" id="gg-panel-peers" role="tabpanel" aria-labelledby="gg-tab-peers"${activeTab === 'peers' ? '' : ' hidden'}>
                 ${peersPanelHtml()}
@@ -627,7 +628,7 @@ export function init() {
             if (seq !== detailSeq || drawer !== target) {
                 return;
             }
-            const message = error && error.message ? error.message : 'No se pudo cargar el grupo.';
+            const message = error && error.message ? error.message : t('grp_err_load');
             if (silent) {
                 toast(message, 'error');
                 return;
@@ -635,9 +636,9 @@ export function init() {
             drawer.body.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('alert')}</span>
-                    <p class="empty-title">No se pudo cargar el grupo</p>
+                    <p class="empty-title">${escapeHtml(t('grp_load_error_title'))}</p>
                     <p class="empty-text">${escapeHtml(message)}</p>
-                    <button type="button" class="btn btn-secondary" data-group-action="retry-detail">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                    <button type="button" class="btn btn-secondary" data-group-action="retry-detail">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
                 </div>`;
         }
     }
@@ -664,7 +665,7 @@ export function init() {
         activeTab = 'peers';
 
         const controller = openDrawer({
-            title: 'Gestionar grupo',
+            title: t('grp_manage_title'),
             subtitle: String(group.name || ''),
             body: drawerLoadingHtml(),
             className: 'drawer-groups',
@@ -692,11 +693,11 @@ export function init() {
         try {
             const result = await api.put(`panel/api/groups/${encodeURIComponent(drawerGroup.id)}/peers`, { peer_ids: peerIds });
             const total = isObject(result) && result.peers_count !== undefined ? countOf(result.peers_count) : peerIds.length;
-            toast(`${total} ${total === 1 ? 'equipo asignado' : 'equipos asignados'} al grupo`, 'success');
+            toast(t(total === 1 ? 'grp_peers_saved_one' : 'grp_peers_saved_other', { count: total }), 'success');
             await loadDetail(drawerGroup.id, { keepSelection: true, silent: true });
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudieron guardar los equipos', 'error');
+            toast(error && error.message ? error.message : t('grp_err_save_peers'), 'error');
             if (button) {
                 button.disabled = false;
             }
@@ -712,7 +713,7 @@ export function init() {
         const userId = Number(userSelect ? userSelect.value : 0);
         const rule = normalizeRule(ruleSelect ? ruleSelect.value : 1);
         if (!Number.isInteger(userId) || userId <= 0) {
-            toast('Selecciona un usuario para compartir', 'warning');
+            toast(t('grp_err_select_user'), 'warning');
             return;
         }
         const submit = form.querySelector('[type="submit"]');
@@ -721,11 +722,11 @@ export function init() {
         }
         try {
             await api.post(`panel/api/groups/${encodeURIComponent(drawerGroup.id)}/shares`, { user_id: userId, rule });
-            toast('Grupo compartido', 'success');
+            toast(t('toast_group_shared'), 'success');
             await loadDetail(drawerGroup.id, { keepSelection: true, silent: true });
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo compartir el grupo', 'error');
+            toast(error && error.message ? error.message : t('grp_err_share'), 'error');
             if (submit) {
                 submit.disabled = false;
             }
@@ -741,9 +742,9 @@ export function init() {
             return;
         }
         const confirmed = await confirmDialog({
-            title: 'Quitar acceso',
-            message: '¿Quitar el acceso de este usuario al grupo? Dejará de ver los equipos compartidos.',
-            confirmText: 'Quitar acceso',
+            title: t('grp_share_remove_title'),
+            message: t('grp_share_remove_message'),
+            confirmText: t('grp_share_remove_title'),
             danger: true,
         });
         if (!confirmed) {
@@ -754,11 +755,11 @@ export function init() {
         }
         try {
             await api.del(`panel/api/groups/${encodeURIComponent(drawerGroup.id)}/shares/${encodeURIComponent(id)}`);
-            toast('Acceso eliminado', 'success');
+            toast(t('toast_share_removed'), 'success');
             await loadDetail(drawerGroup.id, { keepSelection: true, silent: true });
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo quitar el acceso', 'error');
+            toast(error && error.message ? error.message : t('grp_err_remove_share'), 'error');
             if (button) {
                 button.disabled = false;
             }
@@ -777,11 +778,11 @@ export function init() {
         select.disabled = true;
         try {
             await api.post(`panel/api/groups/${encodeURIComponent(drawerGroup.id)}/shares`, { user_id: userId, rule });
-            toast('Permiso actualizado', 'success');
+            toast(t('toast_rule_updated'), 'success');
             await loadDetail(drawerGroup.id, { keepSelection: true, silent: true });
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo cambiar el permiso', 'error');
+            toast(error && error.message ? error.message : t('grp_err_update_rule'), 'error');
             loadDetail(drawerGroup.id, { keepSelection: true, silent: true });
         }
     }

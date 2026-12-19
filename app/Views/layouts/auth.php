@@ -6,23 +6,35 @@
  * @var string      $csrf
  * @var string|null $error
  * @var bool        $setupRequired
+ * @var string      $locale
+ * @var array       $locales
  */
 $siteName = $siteName ?? 'RustPanel';
 $csrf = $csrf ?? '';
 $error = $error ?? null;
 $setupRequired = ! empty($setupRequired);
+$locale = isset($locale) && is_string($locale) && $locale !== '' ? $locale : 'es';
+$locales = isset($locales) && is_array($locales) && $locales ? $locales : [
+    'es' => 'Español',
+    'en' => 'English',
+    'zh' => '简体中文',
+    'ru' => 'Русский',
+    'pt' => 'Português',
+    'fr' => 'Français',
+    'de' => 'Deutsch',
+];
 
 $currentPath = trim(uri_string(), '/');
 $page = str_ends_with($currentPath, 'setup') ? 'setup' : 'login';
-$title = $page === 'setup' ? 'Configuración inicial' : 'Iniciar sesión';
+$title = $page === 'setup' ? lang('Panel.setup_title') : lang('Panel.auth_login_title');
 ?>
 <!doctype html>
-<html lang="es" data-base="<?= esc(base_url(), 'attr') ?>" data-theme-default="<?= esc($themeDefault ?? 'dark', 'attr') ?>">
+<html lang="<?= esc($locale, 'attr') ?>" data-base="<?= esc(base_url(), 'attr') ?>" data-theme-default="<?= esc($themeDefault ?? 'dark', 'attr') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title><?= esc($title) ?> · <?= esc($siteName) ?></title>
-    <meta name="description" content="Panel de administración para RustDesk">
+    <meta name="description" content="<?= esc(lang('Panel.meta_description'), 'attr') ?>">
     <meta name="csrf-token" content="<?= esc($csrf, 'attr') ?>">
     <meta name="csrf-header" content="<?= esc('X-CSRF-TOKEN', 'attr') ?>">
     <meta name="theme-color" content="#0b1220">
@@ -32,6 +44,7 @@ $title = $page === 'setup' ? 'Configuración inicial' : 'Iniciar sesión';
     <link rel="apple-touch-icon" href="<?= esc(base_url('assets/icons/icon-192.png'), 'attr') ?>">
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/app.css'), 'attr') ?>?v=<?= esc((string) (@filemtime(FCPATH . 'assets/css/app.css') ?: '1'), 'attr') ?>">
     <script src="<?= esc(base_url('assets/js/theme.js'), 'attr') ?>?v=<?= esc((string) (@filemtime(FCPATH . 'assets/js/theme.js') ?: '1'), 'attr') ?>"></script>
+    <script src="<?= esc(base_url('i18n/' . $locale . '.js'), 'attr') ?>"></script>
     <script type="module" src="<?= esc(base_url('assets/js/app.js'), 'attr') ?>?v=<?= esc((string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1'), 'attr') ?>"></script>
 </head>
 <body class="auth-page" data-page="<?= esc($page, 'attr') ?>">
@@ -52,7 +65,7 @@ $title = $page === 'setup' ? 'Configuración inicial' : 'Iniciar sesión';
 
 <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>
     <svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
-    <span>Sin conexión: no podrás iniciar sesión hasta recuperar la conexión.</span>
+    <span><?= esc(lang('Panel.offline_banner_auth')) ?></span>
 </div>
 
 <header class="auth-top">
@@ -62,13 +75,20 @@ $title = $page === 'setup' ? 'Configuración inicial' : 'Iniciar sesión';
         </span>
         <span class="brand-text">
             <strong><?= esc($siteName) ?></strong>
-            <small>Panel RustDesk</small>
+            <small><?= esc(lang('Panel.brand_tagline')) ?></small>
         </span>
     </a>
-    <button type="button" class="icon-btn" id="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">
-        <svg class="icon icon-when-dark" aria-hidden="true"><use href="#i-sun"></use></svg>
-        <svg class="icon icon-when-light" aria-hidden="true"><use href="#i-moon"></use></svg>
-    </button>
+    <div class="auth-top-actions">
+        <select class="select lang-select" id="lang-select" aria-label="<?= esc(lang('Panel.lang_select'), 'attr') ?>">
+            <?php foreach ($locales as $code => $name): ?>
+                <option value="<?= esc((string) $code, 'attr') ?>"<?= (string) $code === $locale ? ' selected' : '' ?>><?= esc((string) $name) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="<?= esc(lang('Panel.theme_toggle'), 'attr') ?>" title="<?= esc(lang('Panel.theme_toggle'), 'attr') ?>">
+            <svg class="icon icon-when-dark" aria-hidden="true"><use href="#i-sun"></use></svg>
+            <svg class="icon icon-when-light" aria-hidden="true"><use href="#i-moon"></use></svg>
+        </button>
+    </div>
 </header>
 
 <main class="auth-main" id="main-content">
@@ -76,7 +96,7 @@ $title = $page === 'setup' ? 'Configuración inicial' : 'Iniciar sesión';
 </main>
 
 <footer class="auth-footer">
-    <p><?= esc($siteName) ?> · Panel de administración para RustDesk</p>
+    <p><?= esc(lang('Panel.auth_footer', ['site' => $siteName])) ?></p>
 </footer>
 
 <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>

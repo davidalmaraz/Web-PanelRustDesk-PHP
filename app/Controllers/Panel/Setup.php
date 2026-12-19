@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Panel;
 
+use App\Libraries\PanelLocale;
 use App\Models\UserModel;
 
 /**
@@ -18,12 +19,14 @@ class Setup extends BasePanelController
         }
 
         return view('setup/setup', [
-            'title'         => 'Configuración inicial',
+            'title'         => lang('Messages.setup_title'),
             'error'         => session()->getFlashdata('error'),
             'setupRequired' => true,
             'siteName'      => (string) panel_setting('site_name', 'RustPanel'),
             'themeDefault'  => (string) panel_setting('theme_default', 'dark'),
             'csrf'          => csrf_hash(),
+            'locale'        => $this->locale,
+            'locales'       => PanelLocale::supported(),
         ]);
     }
 
@@ -57,11 +60,11 @@ class Setup extends BasePanelController
         }
 
         if (mb_strlen($password) < 10) {
-            return redirect()->back()->withInput()->with('error', 'La contraseña debe tener al menos 10 caracteres.');
+            return redirect()->back()->withInput()->with('error', lang('Messages.password_min_length'));
         }
 
         if ($password2 !== null && $password2 !== $password) {
-            return redirect()->back()->withInput()->with('error', 'Las contraseñas no coinciden.');
+            return redirect()->back()->withInput()->with('error', lang('Messages.password_mismatch'));
         }
 
         $userId = $userModel->createUser([

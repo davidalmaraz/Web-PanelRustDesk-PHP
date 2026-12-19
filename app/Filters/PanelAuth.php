@@ -26,9 +26,11 @@ class PanelAuth implements FilterInterface
             session()->remove('user_id');
 
             if ($this->isPanelApiRequest($request)) {
+                \App\Libraries\PanelLocale::apply($request);
+
                 return service('response')
                     ->setStatusCode(401)
-                    ->setJSON(['ok' => false, 'error' => 'Sesión no válida o expirada']);
+                    ->setJSON(['ok' => false, 'error' => lang('Messages.session_expired')]);
             }
 
             return redirect()->to('/login');

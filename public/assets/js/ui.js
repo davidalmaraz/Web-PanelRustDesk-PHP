@@ -1,6 +1,8 @@
 // ui.js — componentes reutilizables: toasts, modales, drawer, confirmaciones,
 // portapapeles, formateadores y helpers de render.
 
+import { t, currentLocale } from './i18n.js';
+
 /* ------------------------------------------------------------------ */
 /* Utilidades generales                                                */
 /* ------------------------------------------------------------------ */
@@ -70,7 +72,7 @@ export function toast(message, type = 'info', { duration, title = '' } = {}) {
   el.className = `toast toast-${safeType}`;
   el.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
   const titleHtml = title ? `<strong class="toast-title">${escapeHtml(title)}</strong>` : '';
-  el.innerHTML = `${icon(TOAST_ICONS[safeType], 'icon toast-icon')}<div class="toast-content">${titleHtml}<span class="toast-message">${escapeHtml(message)}</span></div><button type="button" class="toast-close" aria-label="Cerrar notificación">${icon('close', 'icon icon-sm')}</button>`;
+  el.innerHTML = `${icon(TOAST_ICONS[safeType], 'icon toast-icon')}<div class="toast-content">${titleHtml}<span class="toast-message">${escapeHtml(message)}</span></div><button type="button" class="toast-close" aria-label="${escapeHtml(t('ui_close_notification'))}">${icon('close', 'icon icon-sm')}</button>`;
 
   const remove = () => {
     if (!el.isConnected) {
@@ -93,10 +95,10 @@ export function toast(message, type = 'info', { duration, title = '' } = {}) {
 /* Portapapeles                                                        */
 /* ------------------------------------------------------------------ */
 
-export async function copyText(text, successMessage = 'Copiado al portapapeles') {
+export async function copyText(text, successMessage = t('toast_copied')) {
   const value = String(text ?? '');
   if (!value) {
-    toast('No hay nada que copiar', 'warning');
+    toast(t('toast_nothing_to_copy'), 'warning');
     return false;
   }
   try {
@@ -112,13 +114,13 @@ export async function copyText(text, successMessage = 'Copiado al portapapeles')
       const ok = document.execCommand('copy');
       area.remove();
       if (!ok) {
-        throw new Error('No se pudo copiar');
+        throw new Error('copy failed');
       }
     }
     toast(successMessage, 'success');
     return true;
   } catch (error) {
-    toast('No se pudo copiar al portapapeles', 'error');
+    toast(t('toast_copy_failed'), 'error');
     return false;
   }
 }
@@ -127,21 +129,33 @@ export async function copyText(text, successMessage = 'Copiado al portapapeles')
 /* Fechas y números                                                    */
 /* ------------------------------------------------------------------ */
 
-const DATE_TIME_FORMAT = new Intl.DateTimeFormat('es-ES', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+let formatterLocale = '';
+let dateTimeFormatter = null;
+let dateFormatter = null;
+let numberFormatter = null;
+let byteFormatter = null;
 
-const DATE_FORMAT = new Intl.DateTimeFormat('es-ES', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-});
-
-const NUMBER_FORMAT = new Intl.NumberFormat('es-ES');
+function ensureFormatters() {
+  const locale = currentLocale();
+  if (locale === formatterLocale && dateTimeFormatter) {
+    return;
+  }
+  formatterLocale = locale;
+  dateTimeFormatter = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  dateFormatter = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  numberFormatter = new Intl.NumberFormat(locale);
+  byteFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+}
 
 export function parseDate(value) {
   if (!value) {
@@ -164,12 +178,20 @@ export function parseDate(value) {
 
 export function formatDateTime(value) {
   const date = parseDate(value);
-  return date ? DATE_TIME_FORMAT.format(date) : '—';
+  if (!date) {
+    return '—';
+  }
+  ensureFormatters();
+  return dateTimeFormatter.format(date);
 }
 
 export function formatDate(value) {
   const date = parseDate(value);
-  return date ? DATE_FORMAT.format(date) : '—';
+  if (!date) {
+    return '—';
+  }
+  ensureFormatters();
+  return dateFormatter.format(date);
 }
 
 export function formatRelative(value) {
@@ -181,34 +203,38 @@ export function formatRelative(value) {
   if (diff < 0) {
     const future = Math.abs(diff);
     if (future < 60) {
-      return 'en unos segundos';
+      return t('time_in_seconds');
     }
     if (future < 3600) {
-      return `en ${Math.round(future / 60)} min`;
+      return t('time_in_min', { n: Math.round(future / 60) });
     }
     if (future < 86400) {
-      return `en ${Math.round(future / 3600)} h`;
+      return t('time_in_hours', { n: Math.round(future / 3600) });
     }
     return formatDateTime(value);
   }
   if (diff < 45) {
-    return 'hace un momento';
+    return t('time_ago_now');
   }
   if (diff < 3600) {
-    return `hace ${Math.max(1, Math.round(diff / 60))} min`;
+    return t('time_ago_min', { n: Math.max(1, Math.round(diff / 60)) });
   }
   if (diff < 86400) {
-    return `hace ${Math.max(1, Math.round(diff / 3600))} h`;
+    return t('time_ago_hours', { n: Math.max(1, Math.round(diff / 3600)) });
   }
   if (diff < 7 * 86400) {
-    return `hace ${Math.max(1, Math.round(diff / 86400))} d`;
+    return t('time_ago_days', { n: Math.max(1, Math.round(diff / 86400)) });
   }
   return formatDate(value);
 }
 
 export function formatNumber(value) {
   const num = Number(value);
-  return Number.isFinite(num) ? NUMBER_FORMAT.format(num) : '—';
+  if (!Number.isFinite(num)) {
+    return '—';
+  }
+  ensureFormatters();
+  return numberFormatter.format(num);
 }
 
 export function formatBytes(bytes) {
@@ -223,9 +249,8 @@ export function formatBytes(bytes) {
     value /= 1024;
     index += 1;
   }
-  const formatted = new Intl.NumberFormat('es-ES', {
-    maximumFractionDigits: index === 0 ? 0 : 1,
-  }).format(value);
+  ensureFormatters();
+  const formatted = byteFormatter.format(value);
   return `${formatted} ${units[index]}`;
 }
 
@@ -236,9 +261,13 @@ export function formatThreshold(seconds) {
   }
   if (num % 60 === 0) {
     const mins = num / 60;
-    return `${mins} ${mins === 1 ? 'minuto' : 'minutos'}`;
+    return mins === 1
+      ? t('ui_minutes_one', { n: formatNumber(mins) })
+      : t('ui_minutes_other', { n: formatNumber(mins) });
   }
-  return `${num} segundos`;
+  return num === 1
+    ? t('ui_seconds_one', { n: formatNumber(num) })
+    : t('ui_seconds_other', { n: formatNumber(num) });
 }
 
 /* ------------------------------------------------------------------ */
@@ -281,7 +310,7 @@ export function tagChipsHtml(names, colorMap = {}) {
     .map((name) => (typeof name === 'string' ? name : name && name.name ? String(name.name) : ''))
     .filter((name) => name.trim() !== '');
   if (!list.length) {
-    return '<span class="text-muted">Sin etiquetas</span>';
+    return `<span class="text-muted">${escapeHtml(t('ab_no_tags'))}</span>`;
   }
   const chips = list.map((name) => {
     const hex = colorMap[name] || '#64748B';
@@ -311,20 +340,20 @@ export function normalizePeerTags(tags) {
 /* Auditoría: etiquetas y tonos por acción                             */
 /* ------------------------------------------------------------------ */
 
-const ACTION_LABELS = {
-  new: 'Nueva conexión',
-  close: 'Conexión cerrada',
-  connect: 'Conexión',
-  disconnect: 'Desconexión',
-  login: 'Inicio de sesión',
-  logout: 'Cierre de sesión',
-  register: 'Equipo registrado',
-  online: 'Equipo en línea',
-  offline: 'Equipo fuera de línea',
-  add: 'Alta',
-  update: 'Actualización',
-  delete: 'Eliminación',
-  remove: 'Eliminación',
+const ACTION_LABEL_KEYS = {
+  new: 'aud_action_new',
+  close: 'aud_action_close',
+  connect: 'aud_action_connect',
+  disconnect: 'aud_action_disconnect',
+  login: 'aud_action_login',
+  logout: 'aud_action_logout',
+  register: 'aud_action_register',
+  online: 'aud_action_online',
+  offline: 'aud_action_offline',
+  add: 'aud_action_add',
+  update: 'aud_action_update',
+  delete: 'aud_action_delete',
+  remove: 'aud_action_remove',
 };
 
 export function auditActionLabel(action) {
@@ -332,7 +361,10 @@ export function auditActionLabel(action) {
   if (!key) {
     return '—';
   }
-  return ACTION_LABELS[key] || String(action);
+  if (Object.prototype.hasOwnProperty.call(ACTION_LABEL_KEYS, key)) {
+    return t(ACTION_LABEL_KEYS[key]);
+  }
+  return String(action);
 }
 
 export function auditActionTone(action, type = '') {
@@ -461,7 +493,7 @@ export function openModal({ title = '', body = '', footer = '', size = 'md', dis
   modal.innerHTML = `
     <div class="modal-header">
       <h2 class="modal-title" id="${titleId}">${escapeHtml(title)}</h2>
-      <button type="button" class="icon-btn modal-close" data-overlay-close aria-label="Cerrar">${icon('close')}</button>
+      <button type="button" class="icon-btn modal-close" data-overlay-close aria-label="${escapeHtml(t('common_close'))}">${icon('close')}</button>
     </div>
     <div class="modal-body">${typeof body === 'string' ? body : ''}</div>
     ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
@@ -541,7 +573,7 @@ export function openDrawer({ title = '', subtitle = '', body = '', dismissible =
         <h2 class="drawer-title" id="${titleId}">${escapeHtml(title)}</h2>
         <p class="drawer-subtitle"${subtitle ? '' : ' hidden'}>${escapeHtml(subtitle)}</p>
       </div>
-      <button type="button" class="icon-btn" data-overlay-close aria-label="Cerrar panel">${icon('close')}</button>
+      <button type="button" class="icon-btn" data-overlay-close aria-label="${escapeHtml(t('common_close_panel'))}">${icon('close')}</button>
     </div>
     <div class="drawer-body">${typeof body === 'string' ? body : ''}</div>
   `;
@@ -615,10 +647,10 @@ export function openDrawer({ title = '', subtitle = '', body = '', dismissible =
 }
 
 export function confirmDialog({
-  title = '¿Confirmar acción?',
+  title = t('ui_confirm_title'),
   message = '',
-  confirmText = 'Confirmar',
-  cancelText = 'Cancelar',
+  confirmText = t('common_confirm'),
+  cancelText = t('common_cancel'),
   danger = true,
 } = {}) {
   return new Promise((resolve) => {
@@ -668,7 +700,7 @@ export function paginationHtml(page, pages, total = null) {
   const totalPages = Math.max(1, Number(pages) || 1);
   const controls = [];
 
-  controls.push(`<button type="button" class="btn btn-secondary btn-sm pagination-btn" data-page-nav="prev"${current <= 1 ? ' disabled' : ''} aria-label="Página anterior">${icon('chevron-left', 'icon icon-sm')}<span>Anterior</span></button>`);
+  controls.push(`<button type="button" class="btn btn-secondary btn-sm pagination-btn" data-page-nav="prev"${current <= 1 ? ' disabled' : ''} aria-label="${escapeHtml(t('ui_pagination_prev_aria'))}">${icon('chevron-left', 'icon icon-sm')}<span>${escapeHtml(t('ui_pagination_prev'))}</span></button>`);
 
   if (totalPages <= 7) {
     for (let i = 1; i <= totalPages; i += 1) {
@@ -694,18 +726,18 @@ export function paginationHtml(page, pages, total = null) {
     }
   }
 
-  controls.push(`<button type="button" class="btn btn-secondary btn-sm pagination-btn" data-page-nav="next"${current >= totalPages ? ' disabled' : ''} aria-label="Página siguiente"><span>Siguiente</span>${icon('chevron-right', 'icon icon-sm')}</button>`);
+  controls.push(`<button type="button" class="btn btn-secondary btn-sm pagination-btn" data-page-nav="next"${current >= totalPages ? ' disabled' : ''} aria-label="${escapeHtml(t('ui_pagination_next_aria'))}"><span>${escapeHtml(t('ui_pagination_next'))}</span>${icon('chevron-right', 'icon icon-sm')}</button>`);
 
   const totalInfo = total !== null && total !== undefined && Number.isFinite(Number(total))
-    ? ` · ${formatNumber(total)} ${Number(total) === 1 ? 'resultado' : 'resultados'}`
+    ? ` · ${formatNumber(total)} ${Number(total) === 1 ? t('ui_result_one') : t('ui_result_other')}`
     : '';
 
-  return `<nav class="pagination" aria-label="Paginación"><span class="pagination-info">Página ${current} de ${totalPages}${totalInfo}</span><div class="pagination-controls">${controls.join('')}</div></nav>`;
+  return `<nav class="pagination" aria-label="${escapeHtml(t('ui_pagination_aria'))}"><span class="pagination-info">${escapeHtml(t('ui_pagination_info', { current, pages: totalPages }))}${escapeHtml(totalInfo)}</span><div class="pagination-controls">${controls.join('')}</div></nav>`;
 }
 
 function pageNumberButton(number, current) {
   const active = number === current;
-  return `<button type="button" class="btn btn-sm pagination-num ${active ? 'is-active' : 'btn-secondary'}" data-page-nav="num" data-page="${number}"${active ? ' aria-current="page"' : ''} aria-label="Página ${number}">${number}</button>`;
+  return `<button type="button" class="btn btn-sm pagination-num ${active ? 'is-active' : 'btn-secondary'}" data-page-nav="num" data-page="${number}"${active ? ' aria-current="page"' : ''} aria-label="${escapeHtml(t('ui_pagination_page_aria', { page: number }))}">${number}</button>`;
 }
 
 // Devuelve la página destino a partir de un clic en [data-page-nav].

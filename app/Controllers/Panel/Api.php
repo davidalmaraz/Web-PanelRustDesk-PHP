@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Panel;
 
+use App\Libraries\PanelLocale;
 use App\Models\AuditModel;
 use App\Models\CredentialModel;
 use App\Models\DeviceModel;
@@ -26,7 +27,7 @@ class Api extends BasePanelController
         try {
             $result = $callback();
 
-            return $result instanceof ResponseInterface ? $result : $this->fail('Error interno del servidor', 500);
+            return $result instanceof ResponseInterface ? $result : $this->fail(lang('Messages.internal_error'), 500);
         } catch (Throwable $e) {
             log_message('error', 'Panel API error: {message} en {file}:{line}', [
                 'message' => $e->getMessage(),
@@ -34,7 +35,7 @@ class Api extends BasePanelController
                 'line'    => $e->getLine(),
             ]);
 
-            return $this->fail('Error interno del servidor', 500);
+            return $this->fail(lang('Messages.internal_error'), 500);
         }
     }
 
@@ -42,7 +43,7 @@ class Api extends BasePanelController
     {
         $errors = $this->validator->getErrors();
 
-        return $errors !== [] ? (string) reset($errors) : 'Datos inválidos';
+        return $errors !== [] ? (string) reset($errors) : lang('Messages.invalid_data');
     }
 
     private function formatCredential(array $row): array
@@ -113,7 +114,7 @@ class Api extends BasePanelController
             $user = $this->currentUser();
 
             if ($user === null) {
-                return $this->fail('Sesión no válida', 401);
+                return $this->fail(lang('Messages.session_invalid'), 401);
             }
 
             $pu = $this->panelUser($user);
@@ -173,7 +174,7 @@ class Api extends BasePanelController
             $row         = $deviceModel->findVisible((int) $id, $this->ownerScope());
 
             if ($row === null) {
-                return $this->fail('Equipo no encontrado', 404);
+                return $this->fail(lang('Messages.device_not_found'), 404);
             }
 
             $rows = $deviceModel->hydrate([$row], $this->ownerScope());
@@ -189,7 +190,7 @@ class Api extends BasePanelController
             $row         = $deviceModel->findVisible((int) $id, $this->ownerScope());
 
             if ($row === null) {
-                return $this->fail('Equipo no encontrado', 404);
+                return $this->fail(lang('Messages.device_not_found'), 404);
             }
 
             $data   = $this->input();
@@ -231,11 +232,11 @@ class Api extends BasePanelController
             $row         = $deviceModel->findVisible((int) $id, $scope);
 
             if ($row === null) {
-                return $this->fail('Equipo no encontrado', 404);
+                return $this->fail(lang('Messages.device_not_found'), 404);
             }
 
             if ($scope !== null && $deviceModel->hasForeignCredentials((int) $row['id'], $scope)) {
-                return $this->fail('Este equipo tiene credenciales de otro usuario. Un administrador debe eliminarlo.', 409);
+                return $this->fail(lang('Messages.device_foreign_credentials'), 409);
             }
 
             $deviceModel->deleteDevice((int) $row['id'], $scope);
@@ -254,13 +255,13 @@ class Api extends BasePanelController
             $device      = $deviceModel->findVisible((int) $id, $this->ownerScope());
 
             if ($device === null) {
-                return $this->fail('Equipo no encontrado', 404);
+                return $this->fail(lang('Messages.device_not_found'), 404);
             }
 
             $peerId = trim((string) ($device['rustdesk_id'] ?? ''));
 
             if ($peerId === '') {
-                return $this->fail('El equipo aún no ha reportado su ID de RustDesk', 400);
+                return $this->fail(lang('Messages.device_no_rustdesk_id'), 400);
             }
 
             $me     = $this->currentUser();
@@ -317,7 +318,7 @@ class Api extends BasePanelController
             $device      = $deviceModel->findVisible((int) $id, $this->ownerScope());
 
             if ($device === null) {
-                return $this->fail('Equipo no encontrado', 404);
+                return $this->fail(lang('Messages.device_not_found'), 404);
             }
 
             $items = array_map(
@@ -336,7 +337,7 @@ class Api extends BasePanelController
             $device      = $deviceModel->findVisible((int) $id, $this->ownerScope());
 
             if ($device === null) {
-                return $this->fail('Equipo no encontrado', 404);
+                return $this->fail(lang('Messages.device_not_found'), 404);
             }
 
             $data = $this->input();
@@ -375,19 +376,19 @@ class Api extends BasePanelController
             $cred      = $credModel->findVisible((int) $id, $this->ownerScope());
 
             if ($cred === null) {
-                return $this->fail('Credencial no encontrada', 404);
+                return $this->fail(lang('Messages.credential_not_found'), 404);
             }
 
             $device = (new DeviceModel())->findVisible((int) $cred['device_id'], $this->ownerScope());
 
             if ($device === null) {
-                return $this->fail('Credencial no encontrada', 404);
+                return $this->fail(lang('Messages.credential_not_found'), 404);
             }
 
             $secret = $credModel->reveal((int) $cred['id']);
 
             if ($secret === null) {
-                return $this->fail('No se pudo descifrar el secreto', 500);
+                return $this->fail(lang('Messages.credential_decrypt_failed'), 500);
             }
 
             return $this->ok(['secret' => $secret]);
@@ -401,13 +402,13 @@ class Api extends BasePanelController
             $cred      = $credModel->findVisible((int) $id, $this->ownerScope());
 
             if ($cred === null) {
-                return $this->fail('Credencial no encontrada', 404);
+                return $this->fail(lang('Messages.credential_not_found'), 404);
             }
 
             $device = (new DeviceModel())->findVisible((int) $cred['device_id'], $this->ownerScope());
 
             if ($device === null) {
-                return $this->fail('Credencial no encontrada', 404);
+                return $this->fail(lang('Messages.credential_not_found'), 404);
             }
 
             $credModel->deleteById((int) $cred['id']);
@@ -445,7 +446,7 @@ class Api extends BasePanelController
             $row       = $peerModel->findVisible((int) $id, $this->ownerScope());
 
             if ($row === null) {
-                return $this->fail('Peer no encontrado', 404);
+                return $this->fail(lang('Messages.peer_not_found'), 404);
             }
 
             $data   = $this->input();
@@ -461,14 +462,14 @@ class Api extends BasePanelController
 
             if (array_key_exists('tags', $data)) {
                 if (! is_array($data['tags'])) {
-                    return $this->fail('El campo tags debe ser una lista', 400);
+                    return $this->fail(lang('Messages.tags_must_be_list'), 400);
                 }
 
                 $fields['tags'] = PeerModel::normalizeTags($data['tags']);
             }
 
             if (array_key_exists('alias', $fields) && mb_strlen($fields['alias']) > 190) {
-                return $this->fail('El alias no puede superar 190 caracteres', 400);
+                return $this->fail(lang('Messages.alias_too_long'), 400);
             }
 
             $peerModel->updatePanelPeer((int) $row['id'], $fields);
@@ -484,7 +485,7 @@ class Api extends BasePanelController
             $row       = $peerModel->findVisible((int) $id, $this->ownerScope());
 
             if ($row === null) {
-                return $this->fail('Peer no encontrado', 404);
+                return $this->fail(lang('Messages.peer_not_found'), 404);
             }
 
             $peerModel->deleteById((int) $row['id']);
@@ -518,11 +519,11 @@ class Api extends BasePanelController
             $tagModel = new TagModel();
 
             if ($name === '' || mb_strlen($name) > 64) {
-                return $this->fail('El nombre de la etiqueta es obligatorio (máx. 64 caracteres)', 400);
+                return $this->fail(lang('Messages.tag_name_required'), 400);
             }
 
             if ($tagModel->findByName((int) $user['id'], $name) !== null) {
-                return $this->fail('Ya existe una etiqueta con ese nombre', 400);
+                return $this->fail(lang('Messages.tag_exists'), 400);
             }
 
             $tagId = $tagModel->createTag((int) $user['id'], $name, $color);
@@ -538,7 +539,7 @@ class Api extends BasePanelController
             $tag      = $tagModel->findVisible((int) $id, $this->ownerScope());
 
             if ($tag === null) {
-                return $this->fail('Etiqueta no encontrada', 404);
+                return $this->fail(lang('Messages.tag_not_found'), 404);
             }
 
             $data  = $this->input();
@@ -546,14 +547,14 @@ class Api extends BasePanelController
             $color = array_key_exists('color', $data) ? TagModel::normalizeColor($data['color']) : (int) $tag['color'];
 
             if ($name === '' || mb_strlen($name) > 64) {
-                return $this->fail('El nombre de la etiqueta es obligatorio (máx. 64 caracteres)', 400);
+                return $this->fail(lang('Messages.tag_name_required'), 400);
             }
 
             if ($name !== (string) $tag['name']) {
                 $duplicate = $tagModel->findByName((int) $tag['user_id'], $name);
 
                 if ($duplicate !== null && (int) $duplicate['id'] !== (int) $tag['id']) {
-                    return $this->fail('Ya existe una etiqueta con ese nombre', 400);
+                    return $this->fail(lang('Messages.tag_exists'), 400);
                 }
             }
 
@@ -584,7 +585,7 @@ class Api extends BasePanelController
             $tag      = $tagModel->findVisible((int) $id, $this->ownerScope());
 
             if ($tag === null) {
-                return $this->fail('Etiqueta no encontrada', 404);
+                return $this->fail(lang('Messages.tag_not_found'), 404);
             }
 
             $db = db_connect();
@@ -642,11 +643,11 @@ class Api extends BasePanelController
             }
 
             if (mb_strlen($password) < 10) {
-                return $this->fail('La contraseña debe tener al menos 10 caracteres', 400);
+                return $this->fail(lang('Messages.password_min_length'), 400);
             }
 
             if ($userModel->findByUsername($username) !== null) {
-                return $this->fail('El nombre de usuario ya existe', 400);
+                return $this->fail(lang('Messages.username_exists'), 400);
             }
 
             $userId = $userModel->createUser([
@@ -670,7 +671,7 @@ class Api extends BasePanelController
             $existing  = $userModel->findById((int) $id);
 
             if ($existing === null) {
-                return $this->fail('Usuario no encontrado', 404);
+                return $this->fail(lang('Messages.user_not_found'), 404);
             }
 
             $data   = $this->input();
@@ -688,7 +689,7 @@ class Api extends BasePanelController
                 $other = $userModel->findByUsername($username);
 
                 if ($other !== null && (int) $other['id'] !== (int) $existing['id']) {
-                    return $this->fail('El nombre de usuario ya existe', 400);
+                    return $this->fail(lang('Messages.username_exists'), 400);
                 }
 
                 $fields['username'] = $username;
@@ -698,7 +699,7 @@ class Api extends BasePanelController
                 $display = trim((string) $data['display_name']);
 
                 if (mb_strlen($display) > 128) {
-                    return $this->fail('El nombre visible no puede superar 128 caracteres', 400);
+                    return $this->fail(lang('Messages.display_name_too_long'), 400);
                 }
 
                 $fields['display_name'] = $display;
@@ -720,7 +721,7 @@ class Api extends BasePanelController
                 $note = trim((string) $data['note']);
 
                 if (mb_strlen($note) > 255) {
-                    return $this->fail('La nota no puede superar 255 caracteres', 400);
+                    return $this->fail(lang('Messages.note_too_long'), 400);
                 }
 
                 $fields['note'] = $note;
@@ -730,7 +731,7 @@ class Api extends BasePanelController
                 $password = (string) $data['password'];
 
                 if (mb_strlen($password) < 10) {
-                    return $this->fail('La contraseña debe tener al menos 10 caracteres', 400);
+                    return $this->fail(lang('Messages.password_min_length'), 400);
                 }
 
                 $fields['password'] = $password;
@@ -751,11 +752,11 @@ class Api extends BasePanelController
             // El propio usuario no puede quitarse admin ni deshabilitarse.
             if ((int) $existing['id'] === (int) $me['id']) {
                 if ((int) $existing['is_admin'] === 1 && $willAdmin !== 1) {
-                    return $this->fail('No puedes quitarte tus propios permisos de administrador', 400);
+                    return $this->fail(lang('Messages.cannot_remove_own_admin'), 400);
                 }
 
                 if ($willActive !== 1) {
-                    return $this->fail('No puedes deshabilitar tu propio usuario', 400);
+                    return $this->fail(lang('Messages.cannot_disable_self'), 400);
                 }
             }
 
@@ -764,7 +765,7 @@ class Api extends BasePanelController
             $stillActiveAdmin = $willAdmin === 1 && $willActive === 1;
 
             if ($wasActiveAdmin && ! $stillActiveAdmin && $userModel->countActiveAdmins((int) $existing['id']) === 0) {
-                return $this->fail('Debe existir al menos un administrador activo', 400);
+                return $this->fail(lang('Messages.admin_required'), 400);
             }
 
             $userModel->updateUser((int) $existing['id'], $fields);
@@ -783,14 +784,14 @@ class Api extends BasePanelController
             $me = $this->currentUser();
 
             if ((int) $id === (int) $me['id']) {
-                return $this->fail('No puedes eliminar tu propio usuario', 400);
+                return $this->fail(lang('Messages.cannot_delete_self'), 400);
             }
 
             $userModel = new UserModel();
             $existing  = $userModel->findById((int) $id);
 
             if ($existing === null) {
-                return $this->fail('Usuario no encontrado', 404);
+                return $this->fail(lang('Messages.user_not_found'), 404);
             }
 
             $userModel->deleteUser((int) $existing['id']);
@@ -806,15 +807,15 @@ class Api extends BasePanelController
             $me       = $this->currentUser();
 
             if ($targetId <= 0) {
-                return $this->fail('Falta user_id', 400);
+                return $this->fail(lang('Messages.user_id_required'), 400);
             }
 
             if (! $this->isAdmin() && $targetId !== (int) $me['id']) {
-                return $this->fail('Sin permiso para revocar estas sesiones', 403);
+                return $this->fail(lang('Messages.cannot_revoke_sessions'), 403);
             }
 
             if ((new UserModel())->findById($targetId) === null) {
-                return $this->fail('Usuario no encontrado', 404);
+                return $this->fail(lang('Messages.user_not_found'), 404);
             }
 
             $revoked = (new TokenModel())->revokeAllForUser($targetId);
@@ -854,14 +855,14 @@ class Api extends BasePanelController
             $model = new GroupModel();
 
             if ($model->nameExists((int) $me['id'], $name)) {
-                return $this->fail('Ya existe un grupo con ese nombre', 409);
+                return $this->fail(lang('Messages.group_name_exists'), 409);
             }
 
             try {
                 $id = $model->createGroup((int) $me['id'], $name, $note);
             } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
                 if (str_contains($e->getMessage(), 'Duplicate entry')) {
-                    return $this->fail('Ya existe un grupo con ese nombre', 409);
+                    return $this->fail(lang('Messages.group_name_exists'), 409);
                 }
 
                 throw $e;
@@ -915,14 +916,14 @@ class Api extends BasePanelController
             [$name, $note] = $parsed;
 
             if ($model->nameExists((int) $group['owner_id'], $name, (int) $group['id'])) {
-                return $this->fail('Ya existe un grupo con ese nombre', 409);
+                return $this->fail(lang('Messages.group_name_exists'), 409);
             }
 
             try {
                 $model->updateGroup((int) $group['id'], $name, $note);
             } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
                 if (str_contains($e->getMessage(), 'Duplicate entry')) {
-                    return $this->fail('Ya existe un grupo con ese nombre', 409);
+                    return $this->fail(lang('Messages.group_name_exists'), 409);
                 }
 
                 throw $e;
@@ -959,7 +960,7 @@ class Api extends BasePanelController
             $data = $this->input();
 
             if (! isset($data['peer_ids']) || ! is_array($data['peer_ids'])) {
-                return $this->fail('El campo peer_ids debe ser una lista', 400);
+                return $this->fail(lang('Messages.peer_ids_must_be_list'), 400);
             }
 
             $count = (new GroupModel())->setPeers((int) $group['id'], (int) $group['owner_id'], $data['peer_ids']);
@@ -982,21 +983,21 @@ class Api extends BasePanelController
             $rule   = (int) ($data['rule'] ?? 1);
 
             if ($userId <= 0) {
-                return $this->fail('Falta user_id', 400);
+                return $this->fail(lang('Messages.user_id_required'), 400);
             }
 
             if (! in_array($rule, [1, 2, 3], true)) {
-                return $this->fail('El permiso debe ser 1 (lectura), 2 (lectura/escritura) o 3 (control total)', 400);
+                return $this->fail(lang('Messages.invalid_share_rule'), 400);
             }
 
             if ($userId === (int) $group['owner_id']) {
-                return $this->fail('No puedes compartir un grupo con su propio dueño', 400);
+                return $this->fail(lang('Messages.cannot_share_with_owner'), 400);
             }
 
             $target = (new UserModel())->findById($userId);
 
             if ($target === null || (int) $target['status'] !== 1) {
-                return $this->fail('Usuario no encontrado o deshabilitado', 404);
+                return $this->fail(lang('Messages.user_not_found_or_disabled'), 404);
             }
 
             (new GroupModel())->upsertShare((int) $group['id'], $userId, $rule);
@@ -1048,11 +1049,11 @@ class Api extends BasePanelController
         $note = trim((string) ($data['note'] ?? ''));
 
         if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
-            return $this->fail('El nombre del grupo debe tener entre 2 y 120 caracteres', 400);
+            return $this->fail(lang('Messages.group_name_length'), 400);
         }
 
         if (mb_strlen($note) > 255) {
-            return $this->fail('La nota no puede superar 255 caracteres', 400);
+            return $this->fail(lang('Messages.note_too_long'), 400);
         }
 
         return [$name, $note];
@@ -1067,13 +1068,13 @@ class Api extends BasePanelController
         $group = $model->findGroup($id);
 
         if ($group === null) {
-            return $this->fail('Grupo no encontrado', 404);
+            return $this->fail(lang('Messages.group_not_found'), 404);
         }
 
         $me = $this->currentUser();
 
         if (! $model->canManage($group, (int) $me['id'], $this->isAdmin())) {
-            return $this->fail('Sin permiso para gestionar este grupo', 403);
+            return $this->fail(lang('Messages.group_manage_forbidden'), 403);
         }
 
         return $group;
@@ -1181,7 +1182,7 @@ class Api extends BasePanelController
                 $value = trim((string) $data['site_name']);
 
                 if ($value === '' || mb_strlen($value) > 120) {
-                    return $this->fail('El nombre del sitio es obligatorio (máx. 120 caracteres)', 400);
+                    return $this->fail(lang('Messages.site_name_required'), 400);
                 }
 
                 $updates['site_name'] = $value;
@@ -1192,11 +1193,11 @@ class Api extends BasePanelController
 
                 if ($value !== '') {
                     if (filter_var($value, FILTER_VALIDATE_URL) === false || preg_match('#^https?://#i', $value) !== 1) {
-                        return $this->fail('La URL pública no es válida', 400);
+                        return $this->fail(lang('Messages.public_url_invalid'), 400);
                     }
 
                     if (mb_strlen($value) > 255) {
-                        return $this->fail('La URL pública no puede superar 255 caracteres', 400);
+                        return $this->fail(lang('Messages.public_url_too_long'), 400);
                     }
                 }
 
@@ -1205,13 +1206,13 @@ class Api extends BasePanelController
 
             if (array_key_exists('online_threshold_seconds', $data)) {
                 if (! is_numeric($data['online_threshold_seconds'])) {
-                    return $this->fail('El umbral online debe ser numérico', 400);
+                    return $this->fail(lang('Messages.online_threshold_numeric'), 400);
                 }
 
                 $value = (int) $data['online_threshold_seconds'];
 
                 if ($value < 10 || $value > 86400) {
-                    return $this->fail('El umbral online debe estar entre 10 y 86400 segundos', 400);
+                    return $this->fail(lang('Messages.online_threshold_range'), 400);
                 }
 
                 $updates['online_threshold_seconds'] = (string) $value;
@@ -1219,13 +1220,13 @@ class Api extends BasePanelController
 
             if (array_key_exists('audit_retention_days', $data)) {
                 if (! is_numeric($data['audit_retention_days'])) {
-                    return $this->fail('La retención de auditoría debe ser numérica', 400);
+                    return $this->fail(lang('Messages.audit_retention_numeric'), 400);
                 }
 
                 $value = (int) $data['audit_retention_days'];
 
                 if ($value < 1 || $value > 3650) {
-                    return $this->fail('La retención debe estar entre 1 y 3650 días', 400);
+                    return $this->fail(lang('Messages.audit_retention_range'), 400);
                 }
 
                 $updates['audit_retention_days'] = (string) $value;
@@ -1233,13 +1234,13 @@ class Api extends BasePanelController
 
             if (array_key_exists('sysinfo_version', $data)) {
                 if (! is_numeric($data['sysinfo_version'])) {
-                    return $this->fail('sysinfo_version debe ser numérico', 400);
+                    return $this->fail(lang('Messages.sysinfo_version_numeric'), 400);
                 }
 
                 $value = (int) $data['sysinfo_version'];
 
                 if ($value < 1 || $value > 99999) {
-                    return $this->fail('sysinfo_version debe estar entre 1 y 99999', 400);
+                    return $this->fail(lang('Messages.sysinfo_version_range'), 400);
                 }
 
                 $updates['sysinfo_version'] = (string) $value;
@@ -1249,10 +1250,20 @@ class Api extends BasePanelController
                 $value = (string) $data['theme_default'];
 
                 if (! in_array($value, ['dark', 'light'], true)) {
-                    return $this->fail('theme_default debe ser dark o light', 400);
+                    return $this->fail(lang('Messages.theme_default_invalid'), 400);
                 }
 
                 $updates['theme_default'] = $value;
+            }
+
+            if (array_key_exists('default_language', $data)) {
+                $value = trim((string) $data['default_language']);
+
+                if (! array_key_exists($value, PanelLocale::supported())) {
+                    return $this->fail(lang('Messages.default_language_invalid'), 400);
+                }
+
+                $updates['default_language'] = $value;
             }
 
             foreach ($updates as $key => $value) {

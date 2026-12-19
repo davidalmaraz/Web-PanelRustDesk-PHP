@@ -1,6 +1,7 @@
 // pages/addressbook.js — gestor de etiquetas y equipos de la libreta.
 
 import { api, normalizeList } from '../api.js';
+import { t } from '../i18n.js';
 import {
     escapeHtml,
     icon,
@@ -61,9 +62,9 @@ export function init() {
         tagsList.innerHTML = `
             <div class="empty empty-sm">
                 <span class="empty-icon">${icon('alert')}</span>
-                <p class="empty-title">No se pudieron cargar las etiquetas</p>
+                <p class="empty-title">${escapeHtml(t('ab_tags_error_title'))}</p>
                 <p class="empty-text">${escapeHtml(message)}</p>
-                <button type="button" class="btn btn-secondary btn-sm" data-tags-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                <button type="button" class="btn btn-secondary btn-sm" data-tags-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
             </div>`;
     }
 
@@ -81,8 +82,8 @@ export function init() {
             tagsList.innerHTML = `
                 <div class="empty empty-sm">
                     <span class="empty-icon">${icon('tag')}</span>
-                    <p class="empty-title">Sin etiquetas</p>
-                    <p class="empty-text">Crea etiquetas con color para clasificar los equipos de tu libreta.</p>
+                    <p class="empty-title">${escapeHtml(t('ab_no_tags'))}</p>
+                    <p class="empty-text">${escapeHtml(t('ab_tags_subtitle'))}</p>
                 </div>`;
             return;
         }
@@ -93,12 +94,12 @@ export function init() {
             const hex = escapeHtml(argbToHex(tag.color));
             return `<li class="tag-row" data-tag-id="${id}" data-tag-color="${hex}">
                 <span class="tag-swatch" aria-hidden="true"></span>
-                <label class="sr-only" for="tag-name-${id}">Nombre de la etiqueta</label>
+                <label class="sr-only" for="tag-name-${id}">${escapeHtml(t('ab_tag_name_label'))}</label>
                 <input class="input input-sm tag-name-input" id="tag-name-${id}" type="text" maxlength="64" value="${name}" data-tag-field="name">
-                <label class="sr-only" for="tag-color-${id}">Color de la etiqueta</label>
-                <input class="tag-color-input" id="tag-color-${id}" type="color" value="${hex}" data-tag-field="color" aria-label="Color de la etiqueta ${name}">
-                <button type="button" class="btn btn-secondary btn-sm" data-tag-action="save">${icon('check', 'icon icon-sm')}<span>Guardar</span></button>
-                <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-tag-action="delete" aria-label="Eliminar etiqueta ${name}" title="Eliminar">${icon('trash', 'icon icon-sm')}</button>
+                <label class="sr-only" for="tag-color-${id}">${escapeHtml(t('ab_tag_color_label'))}</label>
+                <input class="tag-color-input" id="tag-color-${id}" type="color" value="${hex}" data-tag-field="color" aria-label="${escapeHtml(t('ab_tag_color_aria', { name }))}">
+                <button type="button" class="btn btn-secondary btn-sm" data-tag-action="save">${icon('check', 'icon icon-sm')}<span>${escapeHtml(t('common_save_short'))}</span></button>
+                <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-tag-action="delete" aria-label="${escapeHtml(t('ab_delete_tag_aria', { name }))}" title="${escapeHtml(t('common_delete'))}">${icon('trash', 'icon icon-sm')}</button>
             </li>`;
         }).join('');
 
@@ -124,7 +125,7 @@ export function init() {
             });
             renderTags();
         } catch (error) {
-            renderTagsError(error && error.message ? error.message : 'Error desconocido.');
+            renderTagsError(error && error.message ? error.message : t('err_unknown'));
             throw error;
         }
     }
@@ -135,7 +136,7 @@ export function init() {
         const colorInputEl = row.querySelector('[data-tag-field="color"]');
         const name = nameInput ? nameInput.value.trim() : '';
         if (!name) {
-            toast('El nombre de la etiqueta no puede estar vacío', 'warning');
+            toast(t('ab_tag_name_required'), 'warning');
             if (nameInput) {
                 nameInput.focus();
             }
@@ -148,11 +149,11 @@ export function init() {
         }
         try {
             await api.put(`panel/api/tags/${encodeURIComponent(id)}`, { name, color });
-            toast('Etiqueta actualizada', 'success');
+            toast(t('toast_tag_updated'), 'success');
             await loadTags().catch(() => {});
             loadPeers({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo actualizar la etiqueta', 'error');
+            toast(error && error.message ? error.message : t('ab_err_tag_update'), 'error');
             if (saveButton && saveButton.isConnected) {
                 saveButton.disabled = false;
             }
@@ -161,9 +162,9 @@ export function init() {
 
     async function deleteTag(id, name) {
         const confirmed = await confirmDialog({
-            title: 'Eliminar etiqueta',
-            message: `¿Eliminar la etiqueta «${name}»? También se quitará de los equipos de la libreta.`,
-            confirmText: 'Eliminar',
+            title: t('ab_tag_delete_title'),
+            message: t('ab_tag_delete_message', { name }),
+            confirmText: t('common_delete'),
             danger: true,
         });
         if (!confirmed) {
@@ -171,11 +172,11 @@ export function init() {
         }
         try {
             await api.del(`panel/api/tags/${encodeURIComponent(id)}`);
-            toast('Etiqueta eliminada', 'success');
+            toast(t('toast_tag_deleted'), 'success');
             await loadTags().catch(() => {});
             loadPeers({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo eliminar la etiqueta', 'error');
+            toast(error && error.message ? error.message : t('ab_err_tag_delete'), 'error');
         }
     }
 
@@ -197,7 +198,7 @@ export function init() {
             saveTag(row);
         } else if (action === 'delete') {
             const tag = tags.find((item) => String(item.id) === row.dataset.tagId);
-            deleteTag(row.dataset.tagId, tag && tag.name ? tag.name : 'Sin nombre');
+            deleteTag(row.dataset.tagId, tag && tag.name ? tag.name : t('common_no_name'));
         }
     });
 
@@ -216,7 +217,7 @@ export function init() {
         const name = tagNameInput ? tagNameInput.value.trim() : '';
         const hex = tagColorInput && tagColorInput.value ? tagColorInput.value : argbToHex(DEFAULT_TAG_COLOR);
         if (!name) {
-            toast('Escribe un nombre para la etiqueta', 'warning');
+            toast(t('ab_tag_name_required'), 'warning');
             if (tagNameInput) {
                 tagNameInput.focus();
             }
@@ -228,7 +229,7 @@ export function init() {
         }
         try {
             await api.post('panel/api/tags', { name, color: hexToArgb(hex) });
-            toast('Etiqueta creada', 'success');
+            toast(t('toast_tag_created'), 'success');
             tagForm.reset();
             if (tagColorInput) {
                 tagColorInput.value = argbToHex(DEFAULT_TAG_COLOR);
@@ -239,7 +240,7 @@ export function init() {
                 tagNameInput.focus();
             }
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo crear la etiqueta', 'error');
+            toast(error && error.message ? error.message : t('ab_err_tag_create'), 'error');
         } finally {
             if (submit) {
                 submit.disabled = false;
@@ -268,13 +269,13 @@ export function init() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Alias</th>
-                        <th scope="col">ID</th>
-                        <th scope="col">Hostname</th>
-                        <th scope="col">Plataforma</th>
-                        <th scope="col">Etiquetas</th>
-                        <th scope="col">Nota</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col">${escapeHtml(t('common_alias'))}</th>
+                        <th scope="col">${escapeHtml(t('common_id'))}</th>
+                        <th scope="col">${escapeHtml(t('common_hostname'))}</th>
+                        <th scope="col">${escapeHtml(t('ab_platform'))}</th>
+                        <th scope="col">${escapeHtml(t('common_tags'))}</th>
+                        <th scope="col">${escapeHtml(t('common_note'))}</th>
+                        <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -286,9 +287,9 @@ export function init() {
         peersTableWrap.innerHTML = `
             <div class="empty">
                 <span class="empty-icon">${icon('alert')}</span>
-                <p class="empty-title">No se pudo cargar la libreta</p>
+                <p class="empty-title">${escapeHtml(t('ab_peers_error_title'))}</p>
                 <p class="empty-text">${escapeHtml(message)}</p>
-                <button type="button" class="btn btn-secondary" data-peer-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                <button type="button" class="btn btn-secondary" data-peer-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
             </div>`;
         peersPagination.innerHTML = '';
     }
@@ -298,16 +299,16 @@ export function init() {
             peersTableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('search')}</span>
-                    <p class="empty-title">Sin resultados</p>
-                    <p class="empty-text">Ningún equipo de la libreta coincide con «${escapeHtml(peerState.q)}».</p>
-                    <button type="button" class="btn btn-secondary" data-peer-action="clear-search">Limpiar búsqueda</button>
+                    <p class="empty-title">${escapeHtml(t('common_no_results'))}</p>
+                    <p class="empty-text">${escapeHtml(t('ab_peers_no_match', { q: peerState.q }))}</p>
+                    <button type="button" class="btn btn-secondary" data-peer-action="clear-search">${escapeHtml(t('common_clear_search'))}</button>
                 </div>`;
         } else {
             peersTableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('addressbook')}</span>
-                    <p class="empty-title">La libreta está vacía</p>
-                    <p class="empty-text">Inicia sesión en el cliente RustDesk con tu cuenta del panel y pulsa «Importar equipos» para traer los equipos ya registrados. Los cambios se sincronizan en el próximo ciclo del cliente.</p>
+                    <p class="empty-title">${escapeHtml(t('ab_peers_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('ab_peers_empty_text'))}</p>
                 </div>`;
         }
         peersPagination.innerHTML = '';
@@ -321,7 +322,7 @@ export function init() {
 
         const rows = peerState.items.map((peer) => {
             const id = escapeHtml(String(peer.id ?? ''));
-            const name = peer.alias || 'Sin alias';
+            const name = peer.alias || t('ab_no_alias');
             const nameAttr = escapeHtml(name);
             const username = peer.username ? `@${peer.username}` : '';
             const tagsHtml = tagChipsHtml(normalizePeerTags(peer.tags), colorMap);
@@ -340,8 +341,8 @@ export function init() {
                 <td>${tagsHtml}</td>
                 <td>${noteCell}</td>
                 <td class="cell-actions">
-                    <button type="button" class="icon-btn icon-btn-sm" data-peer-action="edit" data-peer-id="${id}" aria-label="Editar ${nameAttr}" title="Editar">${icon('edit', 'icon icon-sm')}</button>
-                    <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-peer-action="delete" data-peer-id="${id}" data-name="${nameAttr}" aria-label="Eliminar ${nameAttr}" title="Eliminar">${icon('trash', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm" data-peer-action="edit" data-peer-id="${id}" aria-label="${escapeHtml(t('common_edit_named', { name }))}" title="${escapeHtml(t('common_edit'))}">${icon('edit', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-peer-action="delete" data-peer-id="${id}" data-name="${nameAttr}" aria-label="${escapeHtml(t('common_delete_named', { name }))}" title="${escapeHtml(t('common_delete'))}">${icon('trash', 'icon icon-sm')}</button>
                 </td>
             </tr>`;
         }).join('');
@@ -350,13 +351,13 @@ export function init() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Alias</th>
-                        <th scope="col">ID</th>
-                        <th scope="col">Hostname</th>
-                        <th scope="col">Plataforma</th>
-                        <th scope="col">Etiquetas</th>
-                        <th scope="col">Nota</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col">${escapeHtml(t('common_alias'))}</th>
+                        <th scope="col">${escapeHtml(t('common_id'))}</th>
+                        <th scope="col">${escapeHtml(t('common_hostname'))}</th>
+                        <th scope="col">${escapeHtml(t('ab_platform'))}</th>
+                        <th scope="col">${escapeHtml(t('common_tags'))}</th>
+                        <th scope="col">${escapeHtml(t('common_note'))}</th>
+                        <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -404,7 +405,7 @@ export function init() {
             if (seq !== peerState.seq) {
                 return;
             }
-            const message = error && error.message ? error.message : 'Error desconocido.';
+            const message = error && error.message ? error.message : t('err_unknown');
             if (background) {
                 toast(message, 'error');
             } else {
@@ -424,27 +425,27 @@ export function init() {
                     <span class="chip" data-tag-color="${escapeHtml(argbToHex(tag.color))}"><span class="chip-dot" aria-hidden="true"></span>${escapeHtml(name)}</span>
                 </label>`;
             }).join('')
-            : '<p class="hint">Todavía no hay etiquetas. Crea una en el gestor de etiquetas para poder asignarla.</p>';
+            : `<p class="hint">${escapeHtml(t('ab_peer_no_tags_hint'))}</p>`;
 
         openModal({
-            title: 'Editar equipo de la libreta',
+            title: t('ab_peer_edit_title'),
             size: 'md',
             body: `<form id="peer-edit-form" class="form-stack">
                 <div class="field">
-                    <label for="peer-alias">Alias</label>
+                    <label for="peer-alias">${escapeHtml(t('common_alias'))}</label>
                     <input class="input" id="peer-alias" name="alias" type="text" maxlength="190" value="${escapeHtml(peer.alias || '')}" data-autofocus>
                 </div>
                 <div class="field">
-                    <span class="label-like">Etiquetas</span>
-                    <div class="checkbox-grid" role="group" aria-label="Etiquetas del equipo">${tagOptions}</div>
+                    <span class="label-like">${escapeHtml(t('common_tags'))}</span>
+                    <div class="checkbox-grid" role="group" aria-label="${escapeHtml(t('ab_peer_tags_aria'))}">${tagOptions}</div>
                 </div>
                 <div class="field">
-                    <label for="peer-note">Nota</label>
+                    <label for="peer-note">${escapeHtml(t('common_note'))}</label>
                     <textarea class="textarea" id="peer-note" name="note" rows="3" maxlength="1000">${escapeHtml(peer.note || '')}</textarea>
                 </div>
                 <div class="modal-inline-actions">
-                    <button type="button" class="btn btn-secondary" data-modal-cancel>Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHtml(t('common_cancel'))}</button>
+                    <button type="submit" class="btn btn-primary">${escapeHtml(t('common_save'))}</button>
                 </div>
             </form>`,
             onMount(el, close) {
@@ -467,11 +468,11 @@ export function init() {
                     }
                     try {
                         await api.put(`panel/api/peers/${encodeURIComponent(peer.id)}`, payload);
-                        toast('Equipo de la libreta actualizado', 'success');
+                        toast(t('toast_peer_updated'), 'success');
                         close('saved');
                         loadPeers({ background: true });
                     } catch (error) {
-                        toast(error && error.message ? error.message : 'No se pudo actualizar el equipo', 'error');
+                        toast(error && error.message ? error.message : t('ab_err_peer_update'), 'error');
                         if (submit) {
                             submit.disabled = false;
                         }
@@ -483,9 +484,9 @@ export function init() {
 
     async function deletePeer(id, name) {
         const confirmed = await confirmDialog({
-            title: 'Eliminar equipo de la libreta',
-            message: `¿Eliminar «${name}» de la libreta? También se quitará del cliente en la próxima sincronización.`,
-            confirmText: 'Eliminar',
+            title: t('ab_peer_delete_title'),
+            message: t('ab_peer_delete_message', { name }),
+            confirmText: t('common_delete'),
             danger: true,
         });
         if (!confirmed) {
@@ -493,10 +494,10 @@ export function init() {
         }
         try {
             await api.del(`panel/api/peers/${encodeURIComponent(id)}`);
-            toast('Equipo eliminado de la libreta', 'success');
+            toast(t('toast_peer_deleted'), 'success');
             loadPeers({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo eliminar el equipo', 'error');
+            toast(error && error.message ? error.message : t('ab_err_peer_delete'), 'error');
         }
     }
 
@@ -521,7 +522,7 @@ export function init() {
                 openPeerModal(peer);
             }
         } else if (action === 'delete') {
-            deletePeer(button.dataset.peerId, button.dataset.name || 'este equipo');
+            deletePeer(button.dataset.peerId, button.dataset.name || t('dev_this_device'));
         }
     });
 
@@ -560,15 +561,15 @@ export function init() {
             const added = Number(result && result.added) || 0;
             const existing = Number(result && result.existing) || 0;
             if (added > 0) {
-                toast(`${added} equipo(s) añadido(s) a tu libreta`, 'success');
+                toast(t(added === 1 ? 'toast_import_added_one' : 'toast_import_added_other', { count: added }), 'success');
             } else if (existing > 0) {
-                toast('Los equipos ya estaban en tu libreta', 'info');
+                toast(t('toast_import_existing'), 'info');
             } else {
-                toast('No hay equipos para importar', 'info');
+                toast(t('toast_import_none'), 'info');
             }
             await Promise.allSettled([loadTags(), loadPeers()]);
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudieron importar los equipos', 'error');
+            toast(error && error.message ? error.message : t('dev_err_import'), 'error');
         } finally {
             importBtn.disabled = false;
         }

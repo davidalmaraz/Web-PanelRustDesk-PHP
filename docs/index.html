@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RustPanel — Panel web y API para RustDesk en hosting compartido</title>
-<meta name="description" content="RustPanel (Web-PanelRustDesk-PHP): panel y API para RustDesk en CodeIgniter 4 y MySQL. Libreta sincronizada, equipos, baúl cifrado, grupos, auditoría y PWA. Pensado para hosting compartido.">
+<meta name="description" content="RustPanel (Web-PanelRustDesk-PHP): panel y API para RustDesk en CodeIgniter 4 y MySQL. Libreta sincronizada, equipos, baúl cifrado, grupos, auditoría, PWA y 7 idiomas con español por defecto. Pensado para hosting compartido.">
 <meta name="theme-color" content="#0b1220">
 <meta property="og:title" content="RustPanel — Web PanelRustDesk PHP">
-<meta property="og:description" content="Panel y API para RustDesk en CodeIgniter 4 + MySQL, para hosting compartido. Sin VPS, sin relay propio.">
+<meta property="og:description" content="Panel y API para RustDesk en CodeIgniter 4 + MySQL, para hosting compartido y en 7 idiomas (español por defecto). Sin VPS, sin relay propio.">
 <meta property="og:image" content="assets/screenshots/dashboard.png">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -64,6 +64,10 @@ p{margin:0 0 1em}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
 .hero-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--muted2)}
 .hero-meta b{display:block;color:var(--text);font-size:15px;font-weight:650}
+.lang-pills{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+.lang-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);font-size:14px;color:var(--text)}
+.lang-pill small{color:var(--muted2);font-size:12px}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .shot-frame{position:relative;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);padding:8px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .shot-frame img{border-radius:11px;width:100%}
 .shot-frame::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(96,165,250,.55),transparent 45%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
@@ -148,6 +152,7 @@ footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);c
 
 @media (max-width:960px){
   .hero-grid,.cols,.steps{grid-template-columns:1fr}
+  .lang-grid{grid-template-columns:1fr}
   .cards{grid-template-columns:1fr 1fr}
   .gallery{grid-template-columns:1fr 1fr}
   .gitem.wide{grid-column:span 1}
@@ -179,6 +184,7 @@ footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);c
       <a href="#caracteristicas">Características</a>
       <a href="#capturas">Capturas</a>
       <a href="#video">Vídeo</a>
+      <a href="#idiomas">Idiomas</a>
       <a href="#limites">Límites</a>
       <a href="#instalacion">Instalación</a>
       <a href="#pruebas">Pruebas</a>
@@ -191,18 +197,19 @@ footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);c
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">v1.0.1 · Open Source · MIT</span>
+        <span class="eyebrow">v1.1.0 · Open Source · MIT</span>
         <h1>Tu panel de <span>RustDesk</span>, en un hosting compartido</h1>
         <p class="lead">RustPanel guarda tus equipos en tu MySQL, sincroniza la libreta y las etiquetas entre tus PCs, te dice quién está encendido y guarda contraseñas cifradas. Sin VPS y sin montar un relay propio.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP" rel="noopener">Ver en GitHub</a>
-          <a class="btn" href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.0.1/rustpanel-demo.mp4" rel="noopener">Ver vídeo (38 s)</a>
+          <a class="btn" href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.0/rustpanel-demo.mp4" rel="noopener">Ver vídeo (42 s)</a>
           <a class="btn" href="#instalacion">Cómo instalarlo</a>
         </div>
         <div class="hero-meta">
           <div><b>CodeIgniter 4.7</b>PHP 8.2+ · MySQL</div>
           <div><b>RustDesk 1.2 → 1.5.5</b>libreta legacy y nueva</div>
           <div><b>PWA</b>instalable en escritorio y móvil</div>
+          <div><b>7 idiomas</b>Español por defecto</div>
         </div>
       </div>
       <div class="shot-frame">
@@ -238,6 +245,9 @@ footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);c
       </div>
       <div class="gallery" id="gallery">
         <figure class="gitem wide"><img src="assets/screenshots/dashboard.png" alt="Dashboard" loading="lazy"><figcaption>Dashboard: resumen de equipos, actividad y guía de conexión</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/dashboard-en.png" alt="Dashboard en inglés" loading="lazy"><figcaption>Dashboard en inglés</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/dashboard-zh.png" alt="Dashboard en chino simplificado" loading="lazy"><figcaption>Dashboard en chino simplificado</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/dashboard-ru.png" alt="Dashboard en ruso" loading="lazy"><figcaption>Dashboard en ruso</figcaption></figure>
         <figure class="gitem"><img src="assets/screenshots/devices.png" alt="Equipos" loading="lazy"><figcaption>Equipos: buscador, filtros online/offline y catálogo</figcaption></figure>
         <figure class="gitem"><img src="assets/screenshots/device-vault.png" alt="Baúl de credenciales" loading="lazy"><figcaption>Baúl cifrado dentro de la ficha del equipo</figcaption></figure>
         <figure class="gitem"><img src="assets/screenshots/addressbook.png" alt="Libreta" loading="lazy"><figcaption>Libreta y etiquetas sincronizadas</figcaption></figure>
@@ -254,8 +264,8 @@ footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);c
     <div class="wrap">
       <div class="sec-head">
         <p class="kicker">Vídeo</p>
-        <h2>Recorrido en 38 segundos</h2>
-        <p>Hecho con capturas reales de la aplicación, sin edición de humo. Se ve el dashboard, el baúl, la libreta, los grupos y la vista móvil.</p>
+        <h2>Recorrido en 42 segundos</h2>
+        <p>Hecho con capturas reales de la aplicación, sin edición de humo. Se ve el dashboard, el baúl, la libreta, los grupos, la vista móvil y la interfaz en otros idiomas.</p>
       </div>
       <div class="video-box">
         <video controls preload="none" poster="assets/video/poster.jpg" playsinline>
@@ -281,6 +291,30 @@ footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);c
         <li><strong>Sin tiempo real ni demonios</strong><span>Todo es PHP de petición y respuesta. El único cron recomendado es la limpieza de auditoría (<code>panel:prune</code>).</span></li>
         <li><strong>PWA con offline parcial</strong><span>El service worker cachea la interfaz, pero los datos siempre se piden al servidor.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <section id="idiomas">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Idiomas</p>
+        <h2>Siete idiomas, español por defecto</h2>
+        <p>La interfaz, los errores, la validación y las fechas están traducidos con las claves de idioma de CodeIgniter 4. El idioma se cambia desde la barra superior o desde el login, y el administrador decide cuál reciben los visitantes nuevos.</p>
+      </div>
+      <div class="lang-pills" aria-label="Idiomas disponibles">
+        <span class="lang-pill"><strong>ES</strong> Español <small>por defecto</small></span>
+        <span class="lang-pill"><strong>EN</strong> English</span>
+        <span class="lang-pill"><strong>ZH</strong> 简体中文</span>
+        <span class="lang-pill"><strong>RU</strong> Русский</span>
+        <span class="lang-pill"><strong>PT</strong> Português</span>
+        <span class="lang-pill"><strong>FR</strong> Français</span>
+        <span class="lang-pill"><strong>DE</strong> Deutsch</span>
+      </div>
+      <div class="lang-grid">
+        <div class="shot-frame"><img src="assets/screenshots/dashboard-en.png" alt="Panel en inglés" loading="lazy"></div>
+        <div class="shot-frame"><img src="assets/screenshots/dashboard-zh.png" alt="Panel en chino simplificado" loading="lazy"></div>
+      </div>
+      <p class="small muted" style="margin-top:16px">Selector en el panel y en el login, parámetro <code>?lang=xx</code>, cookie de un año y ajuste <strong>Idioma por defecto</strong> en Ajustes. La API responde los errores en el idioma de <code>Accept-Language</code>. Cómo añadir otro idioma en <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/docs/I18N.md" rel="noopener">docs/I18N.md</a>.</p>
     </div>
   </section>
 
@@ -373,14 +407,15 @@ CI_ENVIRONMENT = production
       <div class="sec-head">
         <p class="kicker">Pruebas</p>
         <h2>Qué se probó y con qué</h2>
-        <p>El detalle está en <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/docs/PRUEBAS.md" rel="noopener">docs/PRUEBAS.md</a>. Resumen de lo ejecutado antes de publicar la v1.0.1:</p>
+        <p>El detalle está en <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/docs/PRUEBAS.md" rel="noopener">docs/PRUEBAS.md</a>. Resumen de lo ejecutado antes de publicar la v1.1.0:</p>
       </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Prueba</th><th>Entorno</th><th>Resultado</th></tr></thead>
           <tbody>
-            <tr><td><b>Sintaxis PHP</b></td><td>111 archivos, PHP 8.5.13</td><td>0 errores</td></tr>
-            <tr><td><b>Sintaxis JS</b></td><td>12 archivos, Node 26.3.0</td><td>0 errores</td></tr>
+            <tr><td><b>Sintaxis PHP</b></td><td>135 archivos, PHP 8.5.13</td><td>0 errores</td></tr>
+            <tr><td><b>Sintaxis JS</b></td><td>13 archivos, Node 26.3.0</td><td>0 errores</td></tr>
+            <tr><td><b>Multiidioma</b></td><td>7 idiomas × 472 claves de interfaz + 80 mensajes + 55 de validación</td><td>Paridad de claves y placeholders; login, panel, i18n y API probados en los 7; <code>?lang=</code> y <code>default_language</code> OK</td></tr>
             <tr><td><b>API RustDesk</b></td><td><code>curl</code> con cliente 1.5.5+73, rutas legacy y nuevas</td><td>Respuestas según contrato</td></tr>
             <tr><td><b>Panel en navegador</b></td><td>Chromium 1255 headless, 1440×900 y 390×844</td><td>Sin errores propios; único aviso, el beacon de Cloudflare bloqueado por CSP</td></tr>
             <tr><td><b>Seguridad</b></td><td>Pruebas HTTP dirigidas</td><td>429 con mayúsculas, baúl aislado, logout seguro, 401 tras cambio de contraseña, 403/409 en grupos</td></tr>
@@ -389,7 +424,7 @@ CI_ENVIRONMENT = production
           </tbody>
         </table>
       </div>
-      <p class="small muted" style="margin-top:14px">No se probó en un cPanel Apache real, ni en Firefox/Safari, ni con clientes RustDesk anteriores a 1.5.5 en vivo (la libreta legacy se contrastó leyendo el código del cliente y del servidor de referencia).</p>
+      <p class="small muted" style="margin-top:14px">No se probó en un cPanel Apache real, ni en Firefox/Safari, ni con clientes RustDesk anteriores a 1.5.5 en vivo (la libreta legacy se contrastó leyendo el código del cliente y del servidor de referencia). Las traducciones se validaron por paridad de claves, placeholders y pruebas funcionales en los 7 idiomas; no las ha revisado un hablante nativo de cada uno.</p>
     </div>
   </section>
 
@@ -432,11 +467,11 @@ CI_ENVIRONMENT = production
 <footer>
   <div class="wrap foot">
     <div>
-      <strong style="color:var(--text)">RustPanel</strong> · Web-PanelRustDesk-PHP v1.0.1 · MIT © 2026 David Almaraz
+      <strong style="color:var(--text)">RustPanel</strong> · Web-PanelRustDesk-PHP v1.1.0 · MIT © 2026 David Almaraz
     </div>
     <div class="foot-links">
       <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP" rel="noopener">GitHub</a>
-      <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.0.1" rel="noopener">Release v1.0.1</a>
+      <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.1.0" rel="noopener">Release v1.1.0</a>
       <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/docs/PRUEBAS.md" rel="noopener">Pruebas</a>
       <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/LICENSE" rel="noopener">Licencia</a>
     </div>

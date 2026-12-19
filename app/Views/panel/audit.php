@@ -4,25 +4,25 @@
 <div id="audit-root" class="page">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Auditoría</h1>
-            <p class="page-subtitle">Historial de conexiones y acciones registradas por los clientes RustDesk.</p>
+            <h1 class="page-title"><?= esc(lang('Panel.aud_title')) ?></h1>
+            <p class="page-subtitle"><?= esc(lang('Panel.aud_subtitle')) ?></p>
         </div>
     </div>
 
     <section class="card" aria-labelledby="audit-table-title">
-        <h2 class="sr-only" id="audit-table-title">Registros de auditoría</h2>
+        <h2 class="sr-only" id="audit-table-title"><?= esc(lang('Panel.aud_list_title')) ?></h2>
         <div class="card-header audit-toolbar">
-            <div class="tabs" role="tablist" aria-label="Tipo de registro">
-                <button type="button" class="tab is-active" role="tab" id="tab-conn" aria-selected="true" aria-controls="audit-table-wrap" data-audit-type="conn">Conexiones</button>
-                <button type="button" class="tab" role="tab" id="tab-action" aria-selected="false" aria-controls="audit-table-wrap" tabindex="-1" data-audit-type="action">Acciones</button>
+            <div class="tabs" role="tablist" aria-label="<?= esc(lang('Panel.aud_type_aria'), 'attr') ?>">
+                <button type="button" class="tab is-active" role="tab" id="tab-conn" aria-selected="true" aria-controls="audit-table-wrap" data-audit-type="conn"><?= esc(lang('Panel.aud_tab_conn')) ?></button>
+                <button type="button" class="tab" role="tab" id="tab-action" aria-selected="false" aria-controls="audit-table-wrap" tabindex="-1" data-audit-type="action"><?= esc(lang('Panel.aud_tab_action')) ?></button>
             </div>
             <div class="audit-tools">
                 <div class="search-field">
                     <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-                    <label class="sr-only" for="audit-q">Buscar en la auditoría</label>
-                    <input type="search" id="audit-q" name="q" placeholder="Buscar por equipo, acción o IP…" autocomplete="off">
+                    <label class="sr-only" for="audit-q"><?= esc(lang('Panel.aud_search_label')) ?></label>
+                    <input type="search" id="audit-q" name="q" placeholder="<?= esc(lang('Panel.aud_search_placeholder'), 'attr') ?>" autocomplete="off">
                 </div>
-                <button type="button" class="icon-btn" id="audit-refresh" aria-label="Actualizar registros" title="Actualizar">
+                <button type="button" class="icon-btn" id="audit-refresh" aria-label="<?= esc(lang('Panel.aud_refresh_aria'), 'attr') ?>" title="<?= esc(lang('Panel.common_refresh'), 'attr') ?>">
                     <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
                 </button>
             </div>
@@ -32,11 +32,11 @@
                 <table class="table">
                     <thead>
                         <tr>
-                            <th scope="col">Fecha</th>
-                            <th scope="col">Equipo</th>
-                            <th scope="col">Acción</th>
-                            <th scope="col">IP</th>
-                            <th scope="col">UUID</th>
+                            <th scope="col"><?= esc(lang('Panel.common_date')) ?></th>
+                            <th scope="col"><?= esc(lang('Panel.common_device')) ?></th>
+                            <th scope="col"><?= esc(lang('Panel.common_action')) ?></th>
+                            <th scope="col"><?= esc(lang('Panel.common_ip')) ?></th>
+                            <th scope="col"><?= esc(lang('Panel.common_uuid')) ?></th>
                         </tr>
                     </thead>
                     <tbody>

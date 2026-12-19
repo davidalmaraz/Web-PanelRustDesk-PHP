@@ -10,7 +10,7 @@ class Devices extends BasePanelController
     public function index()
     {
         return $this->render('panel/devices', [
-            'title'  => 'Equipos',
+            'title'  => lang('Messages.title_devices'),
             'active' => 'devices',
         ]);
     }

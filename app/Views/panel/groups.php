@@ -4,27 +4,27 @@
 <div id="groups-root" class="page">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Grupos</h1>
-            <p class="page-subtitle">Agrupa equipos de tu libreta y compártelos con otros usuarios de RustDesk.</p>
+            <h1 class="page-title"><?= esc(lang('Panel.grp_title')) ?></h1>
+            <p class="page-subtitle"><?= esc(lang('Panel.grp_subtitle')) ?></p>
         </div>
         <div class="page-actions">
             <button type="button" class="btn btn-primary" id="groups-new">
                 <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-                <span>Nuevo grupo</span>
+                <span><?= esc(lang('Panel.grp_new')) ?></span>
             </button>
         </div>
     </div>
 
     <section class="card" aria-labelledby="groups-table-title">
-        <h2 class="sr-only" id="groups-table-title">Listado de grupos</h2>
+        <h2 class="sr-only" id="groups-table-title"><?= esc(lang('Panel.grp_list_title')) ?></h2>
         <div class="table-wrap" id="groups-table-wrap">
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Grupo</th>
-                        <th scope="col">Equipos</th>
-                        <th scope="col">Compartido con</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col"><?= esc(lang('Panel.common_group')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_devices')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.grp_shared_with')) ?></th>
+                        <th scope="col"><span class="sr-only"><?= esc(lang('Panel.common_actions')) ?></span></th>
                     </tr>
                 </thead>
                 <tbody>

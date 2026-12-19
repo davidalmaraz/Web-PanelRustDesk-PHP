@@ -22,11 +22,11 @@ class Login extends BaseApiController
             $ip       = (string) $this->request->getIPAddress();
 
             if ($username === '' || $password === '') {
-                return $this->failApi('Usuario y contraseña requeridos', 400);
+                return $this->failApi(lang('Messages.api_credentials_required'), 400);
             }
 
             if ($this->apiAuth->isLoginThrottled($ip, $username)) {
-                return $this->failApi('Demasiados intentos. Intenta de nuevo en unos minutos.', 429);
+                return $this->failApi(lang('Messages.api_too_many_login_attempts'), 429);
             }
 
             $userModel = new UserModel();
@@ -35,13 +35,13 @@ class Login extends BaseApiController
             if ($user === null || ! password_verify($password, (string) $user['password_hash'])) {
                 $this->apiAuth->recordLoginAttempt($ip, $username, false);
 
-                return $this->failApi('Usuario o contraseña incorrectos', 401);
+                return $this->failApi(lang('Messages.api_invalid_credentials'), 401);
             }
 
             if ((int) $user['status'] !== 1) {
                 $this->apiAuth->recordLoginAttempt($ip, $username, false);
 
-                return $this->failApi('Usuario deshabilitado', 403);
+                return $this->failApi(lang('Messages.api_user_disabled'), 403);
             }
 
             $this->apiAuth->recordLoginAttempt($ip, $username, true);

@@ -183,4 +183,5 @@ INSERT IGNORE INTO settings (setting_key, setting_value, updated_at) VALUES
   ('online_threshold_seconds', '240', UTC_TIMESTAMP()),
   ('audit_retention_days', '180', UTC_TIMESTAMP()),
   ('sysinfo_version', '1', UTC_TIMESTAMP()),
-  ('theme_default', 'dark', UTC_TIMESTAMP());
+  ('theme_default', 'dark', UTC_TIMESTAMP()),
+  ('default_language', 'es', UTC_TIMESTAMP());

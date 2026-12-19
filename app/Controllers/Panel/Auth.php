@@ -3,6 +3,7 @@
 namespace App\Controllers\Panel;
 
 use App\Libraries\ApiAuth;
+use App\Libraries\PanelLocale;
 use App\Models\UserModel;
 
 /**
@@ -23,12 +24,14 @@ class Auth extends BasePanelController
         }
 
         return view('auth/login', [
-            'title'         => 'Iniciar sesión',
+            'title'         => lang('Messages.auth_login_title'),
             'error'         => session()->getFlashdata('error'),
             'setupRequired' => $setupReady,
             'siteName'      => (string) panel_setting('site_name', 'RustPanel'),
             'themeDefault'  => (string) panel_setting('theme_default', 'dark'),
             'csrf'          => csrf_hash(),
+            'locale'        => $this->locale,
+            'locales'       => PanelLocale::supported(),
         ]);
     }
 
@@ -48,11 +51,11 @@ class Auth extends BasePanelController
         $auth     = new ApiAuth($this->request);
 
         if ($username === '' || $password === '') {
-            return redirect()->back()->withInput()->with('error', 'Usuario y contraseña requeridos.');
+            return redirect()->back()->withInput()->with('error', lang('Messages.auth_credentials_required'));
         }
 
         if ($auth->isLoginThrottled($ip, $username)) {
-            return redirect()->back()->withInput()->with('error', 'Demasiados intentos. Intenta de nuevo en unos minutos.');
+            return redirect()->back()->withInput()->with('error', lang('Messages.auth_too_many_attempts'));
         }
 
         $user = $userModel->findByUsername($username);
@@ -60,13 +63,13 @@ class Auth extends BasePanelController
         if ($user === null || ! password_verify($password, (string) $user['password_hash'])) {
             $auth->recordLoginAttempt($ip, $username, false);
 
-            return redirect()->back()->withInput()->with('error', 'Usuario o contraseña incorrectos.');
+            return redirect()->back()->withInput()->with('error', lang('Messages.auth_invalid_credentials'));
         }
 
         if ((int) $user['status'] !== 1) {
             $auth->recordLoginAttempt($ip, $username, false);
 
-            return redirect()->back()->withInput()->with('error', 'Usuario deshabilitado.');
+            return redirect()->back()->withInput()->with('error', lang('Messages.auth_user_disabled'));
         }
 
         $auth->recordLoginAttempt($ip, $username, true);

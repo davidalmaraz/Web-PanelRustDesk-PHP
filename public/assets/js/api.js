@@ -1,5 +1,7 @@
 // api.js — cliente HTTP del panel (fetch + CSRF + manejo de errores)
 
+import { t } from './i18n.js';
+
 const DEFAULT_CSRF_COOKIE = 'csrf_cookie_name';
 const DEFAULT_CSRF_HEADER = 'X-CSRF-TOKEN';
 
@@ -129,7 +131,7 @@ async function request(method, path, { body, query, signal, headers: extraHeader
     if (error && error.name === 'AbortError') {
       throw error;
     }
-    throw new ApiError('No se pudo conectar con el servidor. Comprueba tu conexión.', 0, null);
+    throw new ApiError(t('err_connection'), 0, null);
   }
 
   if (response.status === 401) {
@@ -137,7 +139,7 @@ async function request(method, path, { body, query, signal, headers: extraHeader
     if (!window.location.pathname.endsWith('/login')) {
       window.location.href = loginUrl;
     }
-    throw new ApiError('Tu sesión ha expirado. Inicia sesión de nuevo.', 401, null);
+    throw new ApiError(t('err_session_expired'), 401, null);
   }
 
   const text = await response.text();
@@ -152,8 +154,8 @@ async function request(method, path, { body, query, signal, headers: extraHeader
 
   if (!response.ok) {
     const fallback = response.status === 403
-      ? 'No tienes permiso para realizar esta acción.'
-      : `Error del servidor (${response.status}).`;
+      ? t('err_forbidden')
+      : t('err_server_status', { status: response.status });
     throw new ApiError(extractErrorMessage(data, fallback), response.status, data);
   }
 
@@ -162,7 +164,7 @@ async function request(method, path, { body, query, signal, headers: extraHeader
     if (data.ok === true) {
       return data.data;
     }
-    throw new ApiError(extractErrorMessage(data, 'La operación no se pudo completar.'), response.status, data);
+    throw new ApiError(extractErrorMessage(data, t('err_operation_failed')), response.status, data);
   }
 
   // Tolerancia: respuestas directas sin envelope.

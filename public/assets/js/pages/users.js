@@ -1,6 +1,7 @@
 // pages/users.js — CRUD de usuarios, revocación de sesiones y protección de auto-borrado.
 
 import { api, normalizeList } from '../api.js';
+import { t } from '../i18n.js';
 import {
     escapeHtml,
     icon,
@@ -42,13 +43,13 @@ export function init() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Usuario</th>
-                        <th scope="col">Nombre</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Rol</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Último acceso</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col">${escapeHtml(t('common_username'))}</th>
+                        <th scope="col">${escapeHtml(t('common_name'))}</th>
+                        <th scope="col">${escapeHtml(t('common_email_col'))}</th>
+                        <th scope="col">${escapeHtml(t('usr_col_role'))}</th>
+                        <th scope="col">${escapeHtml(t('common_status'))}</th>
+                        <th scope="col">${escapeHtml(t('usr_last_access'))}</th>
+                        <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -59,9 +60,9 @@ export function init() {
         tableWrap.innerHTML = `
             <div class="empty">
                 <span class="empty-icon">${icon('alert')}</span>
-                <p class="empty-title">No se pudieron cargar los usuarios</p>
+                <p class="empty-title">${escapeHtml(t('usr_error_title'))}</p>
                 <p class="empty-text">${escapeHtml(message)}</p>
-                <button type="button" class="btn btn-secondary" data-user-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                <button type="button" class="btn btn-secondary" data-user-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
             </div>`;
     }
 
@@ -70,8 +71,8 @@ export function init() {
             tableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('users')}</span>
-                    <p class="empty-title">Sin usuarios</p>
-                    <p class="empty-text">Crea una cuenta para que alguien pueda acceder al panel.</p>
+                    <p class="empty-title">${escapeHtml(t('usr_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('usr_empty_text'))}</p>
                 </div>`;
             return;
         }
@@ -87,15 +88,15 @@ export function init() {
             const isAdmin = Number(user.is_admin) === 1;
             const isActive = Number(user.status) === 1;
             const roleBadge = isAdmin
-                ? `<span class="badge badge-accent role-badge">${icon('shield', 'icon icon-xs')}Administrador</span>`
-                : '<span class="badge badge-neutral">Usuario</span>';
+                ? `<span class="badge badge-accent role-badge">${icon('shield', 'icon icon-xs')}${escapeHtml(t('role_admin'))}</span>`
+                : `<span class="badge badge-neutral">${escapeHtml(t('role_user'))}</span>`;
             const statusBadge = isActive
-                ? '<span class="badge badge-success"><span class="badge-dot"></span>Activo</span>'
-                : '<span class="badge badge-danger"><span class="badge-dot"></span>Deshabilitado</span>';
+                ? `<span class="badge badge-success"><span class="badge-dot"></span>${escapeHtml(t('usr_status_active'))}</span>`
+                : `<span class="badge badge-danger"><span class="badge-dot"></span>${escapeHtml(t('usr_status_disabled'))}</span>`;
             const lastAccess = user.last_login_at
                 ? `<span title="${escapeHtml(formatDateTime(user.last_login_at))}">${escapeHtml(formatRelative(user.last_login_at))}</span>`
-                : '<span class="text-muted">Nunca</span>';
-            const deleteTitle = isSelf ? 'No puedes eliminar tu propio usuario' : `Eliminar usuario ${usernameAttr}`;
+                : `<span class="text-muted">${escapeHtml(t('usr_never'))}</span>`;
+            const deleteTitle = isSelf ? t('usr_cannot_delete_self') : t('usr_delete_aria', { username });
             return `<tr>
                 <td>
                     <div class="user-cell">
@@ -111,8 +112,8 @@ export function init() {
                 <td>${statusBadge}</td>
                 <td>${lastAccess}</td>
                 <td class="cell-actions">
-                    <button type="button" class="icon-btn icon-btn-sm" data-user-action="edit" data-user-id="${id}" aria-label="Editar usuario ${usernameAttr}" title="Editar">${icon('edit', 'icon icon-sm')}</button>
-                    <button type="button" class="icon-btn icon-btn-sm" data-user-action="revoke" data-user-id="${id}" aria-label="Revocar sesiones de clientes" title="Revocar sesiones de clientes">${icon('key', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm" data-user-action="edit" data-user-id="${id}" aria-label="${escapeHtml(t('usr_edit_aria', { username }))}" title="${escapeHtml(t('common_edit'))}">${icon('edit', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm" data-user-action="revoke" data-user-id="${id}" aria-label="${escapeHtml(t('usr_revoke_title'))}" title="${escapeHtml(t('usr_revoke_title'))}">${icon('key', 'icon icon-sm')}</button>
                     <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-user-action="delete" data-user-id="${id}" aria-label="${escapeHtml(deleteTitle)}" title="${escapeHtml(deleteTitle)}"${isSelf ? ' disabled' : ''}>${icon('trash', 'icon icon-sm')}</button>
                 </td>
             </tr>`;
@@ -122,13 +123,13 @@ export function init() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Usuario</th>
-                        <th scope="col">Nombre</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Rol</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Último acceso</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col">${escapeHtml(t('common_username'))}</th>
+                        <th scope="col">${escapeHtml(t('common_name'))}</th>
+                        <th scope="col">${escapeHtml(t('common_email_col'))}</th>
+                        <th scope="col">${escapeHtml(t('usr_col_role'))}</th>
+                        <th scope="col">${escapeHtml(t('common_status'))}</th>
+                        <th scope="col">${escapeHtml(t('usr_last_access'))}</th>
+                        <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -155,7 +156,7 @@ export function init() {
             if (seq !== state.seq) {
                 return;
             }
-            const message = error && error.message ? error.message : 'Error desconocido.';
+            const message = error && error.message ? error.message : t('err_unknown');
             if (background) {
                 toast(message, 'error');
             } else {
@@ -178,49 +179,49 @@ export function init() {
         const statusChecked = isEdit ? (Number(u.status) === 1 ? ' checked' : '') : ' checked';
         const passwordRequired = isEdit ? '' : ' required';
         const passwordHint = isEdit
-            ? 'Solo completa este campo si quieres cambiar la contraseña. Mínimo 10 caracteres.'
-            : 'Mínimo 10 caracteres.';
+            ? t('usr_password_hint_edit')
+            : t('common_password_min_hint');
 
         openModal({
-            title: isEdit ? 'Editar usuario' : 'Nuevo usuario',
+            title: isEdit ? t('usr_edit_title') : t('usr_new'),
             size: 'md',
             body: `<form id="user-form" class="form-stack">
                 <div class="form-grid-2">
                     <div class="field">
-                        <label for="uf-username">Usuario</label>
+                        <label for="uf-username">${escapeHtml(t('common_username'))}</label>
                         <input class="input" id="uf-username" name="username" type="text" value="${escapeHtml(u.username || '')}" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" data-autofocus>
                     </div>
                     <div class="field">
-                        <label for="uf-display">Nombre visible</label>
+                        <label for="uf-display">${escapeHtml(t('common_display_name'))}</label>
                         <input class="input" id="uf-display" name="display_name" type="text" value="${escapeHtml(u.display_name || '')}" maxlength="128" autocomplete="off">
                     </div>
                 </div>
                 <div class="field">
-                    <label for="uf-email">Correo electrónico</label>
+                    <label for="uf-email">${escapeHtml(t('common_email'))}</label>
                     <input class="input" id="uf-email" name="email" type="email" value="${escapeHtml(u.email || '')}" maxlength="190" autocomplete="off">
                 </div>
                 <div class="field">
-                    <label for="uf-password">Contraseña</label>
-                    <input class="input" id="uf-password" name="password" type="password" minlength="10"${passwordRequired} autocomplete="new-password" placeholder="${isEdit ? 'Dejar vacío para no cambiarla' : 'Mínimo 10 caracteres'}">
-                    <p class="hint">${passwordHint}</p>
+                    <label for="uf-password">${escapeHtml(t('common_password'))}</label>
+                    <input class="input" id="uf-password" name="password" type="password" minlength="10"${passwordRequired} autocomplete="new-password" placeholder="${escapeHtml(isEdit ? t('usr_password_placeholder_edit') : t('common_password_min_placeholder'))}">
+                    <p class="hint">${escapeHtml(passwordHint)}</p>
                 </div>
                 <div class="field">
-                    <label for="uf-note">Nota</label>
+                    <label for="uf-note">${escapeHtml(t('common_note'))}</label>
                     <input class="input" id="uf-note" name="note" type="text" value="${escapeHtml(u.note || '')}" maxlength="255" autocomplete="off">
                 </div>
                 <div class="checkbox-stack">
                     <label class="checkbox-item">
                         <input type="checkbox" name="is_admin" value="1"${adminChecked}>
-                        <span>Administrador <small class="hint-inline">Acceso total al panel y a la gestión de usuarios y ajustes.</small></span>
+                        <span>${escapeHtml(t('role_admin'))} <small class="hint-inline">${escapeHtml(t('usr_admin_hint'))}</small></span>
                     </label>
                     <label class="checkbox-item">
                         <input type="checkbox" name="status" value="1"${statusChecked}>
-                        <span>Cuenta activa</span>
+                        <span>${escapeHtml(t('usr_active_account'))}</span>
                     </label>
                 </div>
                 <div class="modal-inline-actions">
-                    <button type="button" class="btn btn-secondary" data-modal-cancel>Cancelar</button>
-                    <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar cambios' : 'Crear usuario'}</button>
+                    <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHtml(t('common_cancel'))}</button>
+                    <button type="submit" class="btn btn-primary">${escapeHtml(isEdit ? t('common_save') : t('usr_create'))}</button>
                 </div>
             </form>`,
             onMount(el, close) {
@@ -231,7 +232,7 @@ export function init() {
                     const data = new FormData(form);
                     const password = String(data.get('password') || '');
                     if (!isEdit && password === '') {
-                        toast('La contraseña es obligatoria para crear un usuario', 'warning');
+                        toast(t('usr_password_required'), 'warning');
                         return;
                     }
                     const payload = {
@@ -252,15 +253,15 @@ export function init() {
                     try {
                         if (isEdit) {
                             await api.put(`panel/api/users/${encodeURIComponent(user.id)}`, payload);
-                            toast('Usuario actualizado', 'success');
+                            toast(t('toast_user_updated'), 'success');
                         } else {
                             await api.post('panel/api/users', payload);
-                            toast('Usuario creado', 'success');
+                            toast(t('toast_user_created'), 'success');
                         }
                         close('saved');
                         load({ background: true });
                     } catch (error) {
-                        toast(error && error.message ? error.message : 'No se pudo guardar el usuario', 'error');
+                        toast(error && error.message ? error.message : t('usr_err_save'), 'error');
                         if (submit) {
                             submit.disabled = false;
                         }
@@ -272,9 +273,9 @@ export function init() {
 
     async function revokeSessions(user) {
         const confirmed = await confirmDialog({
-            title: 'Revocar sesiones',
-            message: `Se cerrarán todas las sesiones abiertas de «${user.username}». El usuario tendrá que iniciar sesión de nuevo en sus clientes. No cierra tu sesión actual del panel; solo los clientes RustDesk.`,
-            confirmText: 'Revocar sesiones',
+            title: t('usr_revoke_title'),
+            message: t('usr_revoke_message', { username: user.username }),
+            confirmText: t('usr_revoke_title'),
             danger: true,
         });
         if (!confirmed) {
@@ -282,21 +283,21 @@ export function init() {
         }
         try {
             await api.del('panel/api/tokens', { query: { user_id: user.id } });
-            toast(`Sesiones revocadas para ${user.username}`, 'success');
+            toast(t('toast_sessions_revoked', { username: user.username }), 'success');
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudieron revocar las sesiones', 'error');
+            toast(error && error.message ? error.message : t('usr_err_revoke'), 'error');
         }
     }
 
     async function deleteUser(user) {
         if (state.me && Number(state.me.id) === Number(user.id)) {
-            toast('No puedes eliminar tu propio usuario', 'warning');
+            toast(t('usr_cannot_delete_self'), 'warning');
             return;
         }
         const confirmed = await confirmDialog({
-            title: 'Eliminar usuario',
-            message: `¿Eliminar al usuario «${user.username}»? Esta acción no se puede deshacer.`,
-            confirmText: 'Eliminar usuario',
+            title: t('usr_delete_title'),
+            message: t('usr_delete_message', { username: user.username }),
+            confirmText: t('usr_delete_title'),
             danger: true,
         });
         if (!confirmed) {
@@ -304,10 +305,10 @@ export function init() {
         }
         try {
             await api.del(`panel/api/users/${encodeURIComponent(user.id)}`);
-            toast('Usuario eliminado', 'success');
+            toast(t('toast_user_deleted'), 'success');
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo eliminar el usuario', 'error');
+            toast(error && error.message ? error.message : t('usr_err_delete'), 'error');
         }
     }
 

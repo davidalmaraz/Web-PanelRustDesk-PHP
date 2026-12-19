@@ -4,14 +4,14 @@
  *
  * @var string|null $message
  */
-$message = $message ?? 'La página que buscas no existe o se ha movido.';
+$message = $message ?? lang('Messages.notfound_text');
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="<?= esc($locale ?? 'es', 'attr') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>404 · Página no encontrada</title>
+    <title>404 · <?= esc(lang('Messages.notfound_title')) ?></title>
     <meta name="theme-color" content="#0b1220">
     <link rel="icon" type="image/svg+xml" href="<?= esc(base_url('favicon.svg'), 'attr') ?>">
     <style>
@@ -97,11 +97,11 @@ $message = $message ?? 'La página que buscas no existe o se ha movido.';
             <path d="M10 23V9h7a4 4 0 0 1 0 8h-7m7 0 4 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <p class="code">404</p>
-        <h1>Página no encontrada</h1>
+        <h1><?= esc(lang('Messages.notfound_title')) ?></h1>
         <p><?= esc($message) ?></p>
         <div class="actions">
-            <a class="btn btn-primary" href="<?= esc(base_url('panel'), 'attr') ?>">Ir al panel</a>
-            <a class="btn" href="<?= esc(base_url('login'), 'attr') ?>">Iniciar sesión</a>
+            <a class="btn btn-primary" href="<?= esc(base_url('panel'), 'attr') ?>"><?= esc(lang('Messages.notfound_go_panel')) ?></a>
+            <a class="btn" href="<?= esc(base_url('login'), 'attr') ?>"><?= esc(lang('Messages.notfound_login')) ?></a>
         </div>
     </main>
 </body>

@@ -1,6 +1,7 @@
 // pages/dashboard.js — resumen, guía de conexión y polling cada 30 s.
 
 import { api, url } from '../api.js';
+import { t } from '../i18n.js';
 import {
   escapeHtml,
   icon,
@@ -38,8 +39,8 @@ export function init() {
 
     function onlineBadge(online) {
         return online
-            ? '<span class="badge badge-success"><span class="badge-dot"></span>En línea</span>'
-            : '<span class="badge badge-neutral"><span class="badge-dot"></span>Fuera de línea</span>';
+            ? `<span class="badge badge-success"><span class="badge-dot"></span>${escapeHtml(t('common_online'))}</span>`
+            : `<span class="badge badge-neutral"><span class="badge-dot"></span>${escapeHtml(t('common_offline'))}</span>`;
     }
 
     function skeletonTable() {
@@ -54,7 +55,7 @@ export function init() {
             </tr>`).join('');
         return `<div class="table-wrap"><table class="table">
             <thead><tr>
-                <th scope="col">Equipo</th><th scope="col">ID</th><th scope="col">SO</th><th scope="col">Estado</th><th scope="col">Último visto</th><th scope="col"><span class="sr-only">Acciones</span></th>
+                <th scope="col">${escapeHtml(t('common_device'))}</th><th scope="col">${escapeHtml(t('common_id'))}</th><th scope="col">${escapeHtml(t('common_os'))}</th><th scope="col">${escapeHtml(t('common_status'))}</th><th scope="col">${escapeHtml(t('common_last_seen'))}</th><th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
             </tr></thead>
             <tbody>${rows}</tbody>
         </table></div>`;
@@ -87,39 +88,39 @@ export function init() {
             <article class="stat-card card">
                 <div class="stat-head">
                     <span class="stat-icon stat-icon-accent">${icon('devices')}</span>
-                    <h3 class="stat-label">Equipos</h3>
+                    <h3 class="stat-label">${escapeHtml(t('common_devices'))}</h3>
                 </div>
                 <p class="stat-value">${escapeHtml(formatNumber(devices))}</p>
                 <p class="stat-foot">
-                    <span class="delta ${online > 0 ? 'delta-success' : 'delta-neutral'}">${escapeHtml(formatNumber(online))} en línea</span>
-                    <span class="delta ${offline > 0 ? 'delta-neutral' : 'delta-success'}">${escapeHtml(formatNumber(offline))} fuera</span>
+                    <span class="delta ${online > 0 ? 'delta-success' : 'delta-neutral'}">${escapeHtml(t('dash_stat_online_delta', { n: formatNumber(online) }))}</span>
+                    <span class="delta ${offline > 0 ? 'delta-neutral' : 'delta-success'}">${escapeHtml(t('dash_stat_offline_delta', { n: formatNumber(offline) }))}</span>
                 </p>
             </article>
             <article class="stat-card card">
                 <div class="stat-head">
                     <span class="stat-icon stat-icon-success">${icon('activity')}</span>
-                    <h3 class="stat-label">En línea</h3>
+                    <h3 class="stat-label">${escapeHtml(t('common_online'))}</h3>
                 </div>
                 <p class="stat-value">${escapeHtml(formatNumber(online))}</p>
                 <p class="stat-foot">
-                    <span class="delta ${devices > 0 ? 'delta-success' : 'delta-neutral'}">${devices > 0 ? `${escapeHtml(String(onlinePercent))}% del total` : 'Sin equipos'}</span>
+                    <span class="delta ${devices > 0 ? 'delta-success' : 'delta-neutral'}">${devices > 0 ? escapeHtml(t('dash_stat_percent_total', { percent: onlinePercent })) : escapeHtml(t('dash_stat_no_devices'))}</span>
                 </p>
             </article>
             <article class="stat-card card">
                 <div class="stat-head">
                     <span class="stat-icon stat-icon-info">${icon('users')}</span>
-                    <h3 class="stat-label">Usuarios</h3>
+                    <h3 class="stat-label">${escapeHtml(t('common_users'))}</h3>
                 </div>
                 <p class="stat-value">${escapeHtml(formatNumber(users))}</p>
-                <p class="stat-foot">Cuentas con acceso al panel</p>
+                <p class="stat-foot">${escapeHtml(t('dash_stat_users_foot'))}</p>
             </article>
             <article class="stat-card card">
                 <div class="stat-head">
                     <span class="stat-icon stat-icon-warning">${icon('link')}</span>
-                    <h3 class="stat-label">Conexiones hoy</h3>
+                    <h3 class="stat-label">${escapeHtml(t('dash_stat_connections_today'))}</h3>
                 </div>
                 <p class="stat-value">${escapeHtml(formatNumber(connections))}</p>
-                <p class="stat-foot">Registradas en el día</p>
+                <p class="stat-foot">${escapeHtml(t('dash_stat_connections_foot'))}</p>
             </article>
         `;
     }
@@ -129,15 +130,15 @@ export function init() {
             recentDevices.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('devices')}</span>
-                    <p class="empty-title">Aún no hay equipos registrados</p>
-                    <p class="empty-text">Cuando un cliente RustDesk se conecte usando la URL de la API aparecerá aquí.</p>
+                    <p class="empty-title">${escapeHtml(t('dev_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('dash_empty_devices_text'))}</p>
                 </div>`;
             return;
         }
 
         const rows = items.map((device) => {
             const id = device.rustdesk_id || '';
-            const name = device.alias || device.hostname || id || 'Equipo sin nombre';
+            const name = device.alias || device.hostname || id || t('common_device_unnamed');
             const sub = [device.hostname && device.alias ? device.hostname : '', device.client_name || ''].filter(Boolean).join(' · ') || device.username || '';
             const detailHref = id ? `${url('panel/devices')}?q=${encodeURIComponent(id)}` : url('panel/devices');
             return `<tr>
@@ -150,7 +151,7 @@ export function init() {
                 <td>${onlineBadge(Boolean(device.online))}</td>
                 <td title="${escapeHtml(formatDateTime(device.last_seen_at))}">${escapeHtml(formatRelative(device.last_seen_at))}</td>
                 <td class="cell-actions">
-                    <a class="btn btn-ghost btn-sm" href="${escapeHtml(detailHref)}">Abrir</a>
+                    <a class="btn btn-ghost btn-sm" href="${escapeHtml(detailHref)}">${escapeHtml(t('common_open'))}</a>
                 </td>
             </tr>`;
         }).join('');
@@ -160,12 +161,12 @@ export function init() {
                 <table class="table">
                     <thead>
                         <tr>
-                            <th scope="col">Equipo</th>
-                            <th scope="col">ID</th>
-                            <th scope="col">SO</th>
-                            <th scope="col">Estado</th>
-                            <th scope="col">Último visto</th>
-                            <th scope="col"><span class="sr-only">Acciones</span></th>
+                            <th scope="col">${escapeHtml(t('common_device'))}</th>
+                            <th scope="col">${escapeHtml(t('common_id'))}</th>
+                            <th scope="col">${escapeHtml(t('common_os'))}</th>
+                            <th scope="col">${escapeHtml(t('common_status'))}</th>
+                            <th scope="col">${escapeHtml(t('common_last_seen'))}</th>
+                            <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                         </tr>
                     </thead>
                     <tbody>${rows}</tbody>
@@ -178,8 +179,8 @@ export function init() {
             recentAudits.innerHTML = `
                 <div class="empty empty-sm">
                     <span class="empty-icon">${icon('activity')}</span>
-                    <p class="empty-title">Sin actividad reciente</p>
-                    <p class="empty-text">Las conexiones y acciones registradas por los clientes aparecerán aquí.</p>
+                    <p class="empty-title">${escapeHtml(t('dash_empty_audits_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('dash_empty_audits_text'))}</p>
                 </div>`;
             return;
         }
@@ -188,7 +189,7 @@ export function init() {
             const type = record.type === 'conn' ? 'conn' : 'action';
             const tone = auditActionTone(record.action, type);
             const actionIcon = type === 'conn' ? 'link' : 'activity';
-            const deviceLabel = record.device_alias || record.rustdesk_id || 'Equipo desconocido';
+            const deviceLabel = record.device_alias || record.rustdesk_id || t('common_device_unknown');
             return `<div class="feed-item">
                 <span class="feed-icon badge-${tone}">${icon(actionIcon, 'icon icon-sm')}</span>
                 <div class="feed-content">
@@ -210,7 +211,7 @@ export function init() {
             lastHeartbeatEl.textContent = formatRelative(data.last_heartbeat_at);
             lastHeartbeatEl.setAttribute('title', formatDateTime(data.last_heartbeat_at));
         } else {
-            lastHeartbeatEl.textContent = 'sin latidos todavía';
+            lastHeartbeatEl.textContent = t('dash_guide_no_heartbeat');
             lastHeartbeatEl.removeAttribute('title');
         }
     }
@@ -228,8 +229,8 @@ export function init() {
             <div class="alert alert-danger" role="alert">
                 ${icon('alert')}
                 <div class="alert-body">
-                    <strong>No se pudieron cargar los datos.</strong> ${escapeHtml(message)}
-                    <button type="button" class="btn btn-secondary btn-sm" data-retry-dashboard>Reintentar</button>
+                    <strong>${escapeHtml(t('dash_load_error_title'))}</strong> ${escapeHtml(message)}
+                    <button type="button" class="btn btn-secondary btn-sm" data-retry-dashboard>${escapeHtml(t('common_retry'))}</button>
                 </div>
             </div>`;
         statsGrid.innerHTML = '';
@@ -253,7 +254,7 @@ export function init() {
                 return;
             }
             if (!data || typeof data !== 'object') {
-                throw new Error('Respuesta inesperada del servidor.');
+                throw new Error(t('err_unexpected_response'));
             }
             dashError.hidden = true;
             dashError.innerHTML = '';
@@ -262,7 +263,7 @@ export function init() {
             if (seq !== requestSeq) {
                 return;
             }
-            const message = error && error.message ? error.message : 'Error desconocido.';
+            const message = error && error.message ? error.message : t('err_unknown');
             if (initial) {
                 showError(message);
             } else if (notifyError) {
@@ -304,13 +305,13 @@ export function init() {
     });
 
     copyUrlBtn.addEventListener('click', () => {
-        copyText(apiUrlInput.value, 'URL de la API copiada');
+        copyText(apiUrlInput.value, t('toast_api_url_copied'));
     });
 
     copyInstructionsBtn.addEventListener('click', () => {
         const apiUrl = apiUrlInput.value || url('api');
-        const text = `RustDesk → Ajustes → Red: pega ${apiUrl} en «Servidor API». Deja vacíos «Servidor ID», «Servidor Relay» y «Key». Después inicia sesión en el cliente con tu usuario del panel.`;
-        copyText(text, 'Indicaciones copiadas');
+        const text = t('dash_guide_copy_text', { url: apiUrl });
+        copyText(text, t('toast_instructions_copied'));
     });
 
     document.addEventListener('visibilitychange', () => {

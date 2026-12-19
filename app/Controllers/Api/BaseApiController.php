@@ -4,6 +4,7 @@ namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
 use App\Libraries\ApiAuth;
+use App\Libraries\PanelLocale;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -15,6 +16,7 @@ use Throwable;
 abstract class BaseApiController extends BaseController
 {
     protected ApiAuth $apiAuth;
+    protected string $locale = 'es';
 
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
@@ -22,6 +24,51 @@ abstract class BaseApiController extends BaseController
 
         helper('settings');
         $this->apiAuth = new ApiAuth($this->request);
+        $this->locale  = $this->applyClientLocale();
+    }
+
+    /**
+     * Aplica el idioma de la API RustDesk según Accept-Language
+     * (primer idioma soportado; si no, default_language o `es`).
+     */
+    protected function applyClientLocale(): string
+    {
+        $supported = PanelLocale::supported();
+        $locale    = null;
+
+        if (method_exists($this->request, 'getHeaderLine')) {
+            $header = trim((string) $this->request->getHeaderLine('Accept-Language'));
+
+            if ($header !== '') {
+                foreach (explode(',', $header) as $part) {
+                    $tag = strtolower(trim(explode(';', $part, 2)[0]));
+
+                    if ($tag === '') {
+                        continue;
+                    }
+
+                    $primary = explode('-', str_replace('_', '-', $tag), 2)[0];
+
+                    if (array_key_exists($primary, $supported)) {
+                        $locale = $primary;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if ($locale === null) {
+            $default = (string) panel_setting('default_language', 'es');
+            $locale  = array_key_exists($default, $supported) ? $default : 'es';
+        }
+
+        service('language')->setLocale($locale);
+
+        if (method_exists($this->request, 'setLocale')) {
+            $this->request->setLocale($locale);
+        }
+
+        return $locale;
     }
 
     /**
@@ -48,7 +95,7 @@ abstract class BaseApiController extends BaseController
                 'line'    => $e->getLine(),
             ]);
 
-            return $this->json(['error' => 'Error interno del servidor'], 500);
+            return $this->json(['error' => lang('Messages.api_internal_error')], 500);
         }
     }
 
@@ -85,14 +132,14 @@ abstract class BaseApiController extends BaseController
         $uuid = preg_replace('/[^a-zA-Z0-9._-]/', '_', trim((string) $scope)) ?? '';
 
         if ($uuid !== '' && $this->hitBucket($key . '_u_' . $uuid, $capacity, $seconds)) {
-            return $this->failApi('Demasiadas peticiones', 429);
+            return $this->failApi(lang('Messages.api_too_many_requests'), 429);
         }
 
         // Sin UUID se aplica el cupo indicado a la IP; con UUID, un tope por IP más amplio.
         $ipCapacity = $uuid !== '' ? max($capacity * 4, 600) : $capacity;
 
         if ($this->hitBucket($key . '_ip_' . $ip, $ipCapacity, $seconds)) {
-            return $this->failApi('Demasiadas peticiones', 429);
+            return $this->failApi(lang('Messages.api_too_many_requests'), 429);
         }
 
         return null;

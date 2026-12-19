@@ -1,4 +1,4 @@
-﻿# RustPanel — Especificación técnica (contrato cerrado)
+# RustPanel — Especificación técnica (contrato cerrado)
 
 Panel web + API compatible con clientes RustDesk 1.2–1.5, en **CodeIgniter 4.7.x** (PHP 8.5),
 MySQL/MariaDB. El panel **no sustituye** hbbs/hbbr: solo sincroniza libreta de direcciones,
@@ -175,7 +175,17 @@ CREATE TABLE device_credentials (
 ```
 
 Ajustes iniciales (`settings`): `site_name=RustPanel`, `public_url=''` (vacío = usar baseURL),
-`online_threshold_seconds=240`, `audit_retention_days=180`, `sysinfo_version=1`, `theme_default=dark`.
+`online_threshold_seconds=240`, `audit_retention_days=180`, `sysinfo_version=1`, `theme_default=dark`,
+`default_language=es`.
+
+### Multiidioma
+
+El panel está disponible en `es` (por defecto), `en`, `zh`, `ru`, `pt`, `fr` y `de`. El locale se resuelve
+con `?lang=xx` → sesión → cookie `rp_locale` → ajuste `default_language` → `es`. Los textos de interfaz
+viven en `app/Language/{locale}/Panel.php`, los mensajes de backend/API/404 en `Messages.php` y la
+validación de CI4 en `Validation.php`. El JavaScript los recibe por `GET /i18n/{locale}.js`
+(`window.RP_I18N`). El idioma por defecto se configura en Ajustes (`default_language`). Detalle en
+`docs/I18N.md`.
 
 ## 2. API RustDesk (montada en `/api/...`, sin CSRF)
 
@@ -347,7 +357,7 @@ Objetos JSON del panel (campos exactos):
 - Stats: `{devices, online, offline, users, connections_today, recent_devices:[Device...],
   recent_audits:[Audit...], threshold_seconds, last_heartbeat_at, api_url}`
 - Settings: `{site_name, public_url, online_threshold_seconds, audit_retention_days,
-  sysinfo_version, theme_default}`
+  sysinfo_version, theme_default, default_language}`
 - Me: `{id, username, display_name, email, is_admin, avatar_initials}`
 
 Vistas: el layout `layouts/app.php` recibe `$title`, `$active`, `$user` (array), `$siteName`, `$csrf`,

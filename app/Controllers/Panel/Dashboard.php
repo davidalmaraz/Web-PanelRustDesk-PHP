@@ -10,7 +10,7 @@ class Dashboard extends BasePanelController
     public function index()
     {
         return $this->render('panel/dashboard', [
-            'title'  => 'Dashboard',
+            'title'  => lang('Messages.title_dashboard'),
             'active' => 'dashboard',
         ]);
     }

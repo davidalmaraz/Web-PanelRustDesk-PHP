@@ -4,30 +4,30 @@
 <div id="users-root" class="page">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Usuarios</h1>
-            <p class="page-subtitle">Cuentas con acceso al panel y sesiones abiertas en clientes RustDesk.</p>
+            <h1 class="page-title"><?= esc(lang('Panel.usr_title')) ?></h1>
+            <p class="page-subtitle"><?= esc(lang('Panel.usr_subtitle')) ?></p>
         </div>
         <div class="page-actions">
             <button type="button" class="btn btn-primary" id="user-new">
                 <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-                <span>Nuevo usuario</span>
+                <span><?= esc(lang('Panel.usr_new')) ?></span>
             </button>
         </div>
     </div>
 
     <section class="card" aria-labelledby="users-table-title">
-        <h2 class="sr-only" id="users-table-title">Listado de usuarios</h2>
+        <h2 class="sr-only" id="users-table-title"><?= esc(lang('Panel.usr_list_title')) ?></h2>
         <div class="table-wrap" id="users-table-wrap">
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Usuario</th>
-                        <th scope="col">Nombre</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Rol</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Último acceso</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col"><?= esc(lang('Panel.common_username')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_name')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_email_col')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.usr_col_role')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_status')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.usr_last_access')) ?></th>
+                        <th scope="col"><span class="sr-only"><?= esc(lang('Panel.common_actions')) ?></span></th>
                     </tr>
                 </thead>
                 <tbody>

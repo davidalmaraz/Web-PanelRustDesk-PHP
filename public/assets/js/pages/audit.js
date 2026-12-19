@@ -1,6 +1,7 @@
 // pages/audit.js — auditoría paginada con pestañas de conexiones y acciones.
 
 import { api, normalizeList } from '../api.js';
+import { t } from '../i18n.js';
 import {
     escapeHtml,
     icon,
@@ -41,8 +42,8 @@ export function init() {
 
     function columnsFor(type) {
         return type === 'conn'
-            ? ['Fecha', 'Equipo', 'Acción', 'IP', 'UUID', 'Conexión']
-            : ['Fecha', 'Equipo', 'Acción', 'IP', 'UUID'];
+            ? [t('common_date'), t('common_device'), t('common_action'), t('common_ip'), t('common_uuid'), t('aud_col_conn')]
+            : [t('common_date'), t('common_device'), t('common_action'), t('common_ip'), t('common_uuid')];
     }
 
     function renderSkeleton() {
@@ -71,9 +72,9 @@ export function init() {
         tableWrap.innerHTML = `
             <div class="empty">
                 <span class="empty-icon">${icon('alert')}</span>
-                <p class="empty-title">No se pudieron cargar los registros</p>
+                <p class="empty-title">${escapeHtml(t('aud_error_title'))}</p>
                 <p class="empty-text">${escapeHtml(message)}</p>
-                <button type="button" class="btn btn-secondary" data-audit-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                <button type="button" class="btn btn-secondary" data-audit-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
             </div>`;
         paginationEl.innerHTML = '';
     }
@@ -83,16 +84,16 @@ export function init() {
             tableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('search')}</span>
-                    <p class="empty-title">Sin resultados</p>
-                    <p class="empty-text">No hay registros que coincidan con «${escapeHtml(state.q)}».</p>
-                    <button type="button" class="btn btn-secondary" data-audit-action="clear-search">Limpiar búsqueda</button>
+                    <p class="empty-title">${escapeHtml(t('common_no_results'))}</p>
+                    <p class="empty-text">${escapeHtml(t('aud_no_match', { q: state.q }))}</p>
+                    <button type="button" class="btn btn-secondary" data-audit-action="clear-search">${escapeHtml(t('common_clear_search'))}</button>
                 </div>`;
         } else {
             tableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('audit')}</span>
-                    <p class="empty-title">Sin registros de ${state.type === 'conn' ? 'conexiones' : 'acciones'}</p>
-                    <p class="empty-text">Los eventos enviados por los clientes RustDesk aparecerán aquí.</p>
+                    <p class="empty-title">${escapeHtml(t(state.type === 'conn' ? 'aud_empty_conn_title' : 'aud_empty_action_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('aud_empty_text'))}</p>
                 </div>`;
         }
         paginationEl.innerHTML = '';
@@ -110,7 +111,7 @@ export function init() {
         const rows = state.items.map((record) => {
             const type = record.type === 'conn' ? 'conn' : (record.type || state.type);
             const tone = auditActionTone(record.action, type);
-            const deviceName = record.device_alias || record.rustdesk_id || 'Equipo desconocido';
+            const deviceName = record.device_alias || record.rustdesk_id || t('common_device_unknown');
             const subId = record.device_alias && record.rustdesk_id ? `<div class="cell-sub mono">${escapeHtml(record.rustdesk_id)}</div>` : '';
             const actionBadge = `<span class="badge badge-${tone}" title="${escapeHtml(String(record.action || ''))}">${escapeHtml(auditActionLabel(record.action))}</span>`;
             const uuid = record.uuid
@@ -170,7 +171,7 @@ export function init() {
             if (seq !== state.seq) {
                 return;
             }
-            const message = error && error.message ? error.message : 'Error desconocido.';
+            const message = error && error.message ? error.message : t('err_unknown');
             if (background) {
                 toast(message, 'error');
             } else {

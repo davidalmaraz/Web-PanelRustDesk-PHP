@@ -4,48 +4,48 @@
 <div id="devices-root" class="page">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Equipos</h1>
-            <p class="page-subtitle">Equipos RustDesk registrados en el panel.</p>
+            <h1 class="page-title"><?= esc(lang('Panel.dev_title')) ?></h1>
+            <p class="page-subtitle"><?= esc(lang('Panel.dev_subtitle')) ?></p>
         </div>
         <div class="page-actions">
             <button type="button" class="btn btn-secondary" id="devices-import-ab">
                 <svg class="icon" aria-hidden="true"><use href="#i-addressbook"></use></svg>
-                <span>Importar a la libreta</span>
+                <span><?= esc(lang('Panel.dev_import_ab')) ?></span>
             </button>
             <button type="button" class="btn btn-secondary" id="devices-refresh">
                 <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
-                <span>Actualizar</span>
+                <span><?= esc(lang('Panel.common_refresh')) ?></span>
             </button>
         </div>
     </div>
 
-    <div class="card devices-toolbar" role="search" aria-label="Filtros de equipos">
+    <div class="card devices-toolbar" role="search" aria-label="<?= esc(lang('Panel.dev_filters_aria'), 'attr') ?>">
         <div class="search-field">
             <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-            <label class="sr-only" for="devices-q">Buscar equipos</label>
-            <input type="search" id="devices-q" name="q" placeholder="Buscar por alias, ID, hostname o usuario…" autocomplete="off">
+            <label class="sr-only" for="devices-q"><?= esc(lang('Panel.common_search_devices')) ?></label>
+            <input type="search" id="devices-q" name="q" placeholder="<?= esc(lang('Panel.dev_search_placeholder'), 'attr') ?>" autocomplete="off">
         </div>
-        <div class="segmented" role="group" aria-label="Filtrar por estado">
-            <button type="button" class="segmented-btn is-active" data-status="all" aria-pressed="true">Todos</button>
-            <button type="button" class="segmented-btn" data-status="online" aria-pressed="false">En línea</button>
-            <button type="button" class="segmented-btn" data-status="offline" aria-pressed="false">Fuera de línea</button>
+        <div class="segmented" role="group" aria-label="<?= esc(lang('Panel.dev_filter_status_aria'), 'attr') ?>">
+            <button type="button" class="segmented-btn is-active" data-status="all" aria-pressed="true"><?= esc(lang('Panel.common_all')) ?></button>
+            <button type="button" class="segmented-btn" data-status="online" aria-pressed="false"><?= esc(lang('Panel.common_online')) ?></button>
+            <button type="button" class="segmented-btn" data-status="offline" aria-pressed="false"><?= esc(lang('Panel.common_offline')) ?></button>
         </div>
         <div class="toolbar-spacer"></div>
     </div>
 
     <section class="card" aria-labelledby="devices-table-title">
-        <h2 class="sr-only" id="devices-table-title">Listado de equipos</h2>
+        <h2 class="sr-only" id="devices-table-title"><?= esc(lang('Panel.dev_list_title')) ?></h2>
         <div class="table-wrap" id="devices-table-wrap">
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Equipo</th>
-                        <th scope="col">ID</th>
-                        <th scope="col">Hostname</th>
-                        <th scope="col">SO</th>
-                        <th scope="col">Último visto</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col"><?= esc(lang('Panel.common_device')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_id')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_hostname')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_os')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_last_seen')) ?></th>
+                        <th scope="col"><?= esc(lang('Panel.common_status')) ?></th>
+                        <th scope="col"><span class="sr-only"><?= esc(lang('Panel.common_actions')) ?></span></th>
                     </tr>
                 </thead>
                 <tbody>

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] — 2026-12-19
+
+- Multiidioma completo con claves de CodeIgniter 4: español por defecto, inglés, chino simplificado,
+  ruso, portugués, francés y alemán (Panel, Messages y Validation).
+- Selector de idioma en el panel y en login/setup (`?lang=xx`, sesión y cookie `rp_locale`).
+- Ajuste `default_language` en Ajustes para el idioma de nuevos visitantes.
+- `GET /i18n/{locale}.js` + `i18n.js` para JavaScript; fechas y números con `Intl`.
+- Errores de la API localizados según `Accept-Language`; 404 traducido.
+- Capturas y vídeo actualizados; documentación de i18n y pruebas.
+
 ## [1.0.1] — 2026-12-19
 
 Primera versión pública.

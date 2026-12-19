@@ -1,6 +1,7 @@
 // pages/devices.js — listado filtrable/paginado y drawer de detalle con baúl.
 
 import { api, normalizeList, url } from '../api.js';
+import { t } from '../i18n.js';
 import {
     escapeHtml,
     icon,
@@ -90,8 +91,8 @@ export function init() {
 
     function onlineBadge(online) {
         return online
-            ? '<span class="badge badge-success"><span class="badge-dot"></span>En línea</span>'
-            : '<span class="badge badge-neutral"><span class="badge-dot"></span>Fuera de línea</span>';
+            ? `<span class="badge badge-success"><span class="badge-dot"></span>${escapeHtml(t('common_online'))}</span>`
+            : `<span class="badge badge-neutral"><span class="badge-dot"></span>${escapeHtml(t('common_offline'))}</span>`;
     }
 
     function tableSkeleton() {
@@ -109,13 +110,13 @@ export function init() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Equipo</th>
-                        <th scope="col">ID</th>
-                        <th scope="col">Hostname</th>
-                        <th scope="col">SO</th>
-                        <th scope="col">Último visto</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col">${escapeHtml(t('common_device'))}</th>
+                        <th scope="col">${escapeHtml(t('common_id'))}</th>
+                        <th scope="col">${escapeHtml(t('common_hostname'))}</th>
+                        <th scope="col">${escapeHtml(t('common_os'))}</th>
+                        <th scope="col">${escapeHtml(t('common_last_seen'))}</th>
+                        <th scope="col">${escapeHtml(t('common_status'))}</th>
+                        <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -127,9 +128,9 @@ export function init() {
         tableWrap.innerHTML = `
             <div class="empty">
                 <span class="empty-icon">${icon('alert')}</span>
-                <p class="empty-title">No se pudieron cargar los equipos</p>
+                <p class="empty-title">${escapeHtml(t('dev_error_title'))}</p>
                 <p class="empty-text">${escapeHtml(message)}</p>
-                <button type="button" class="btn btn-secondary" data-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                <button type="button" class="btn btn-secondary" data-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
             </div>`;
         paginationEl.innerHTML = '';
     }
@@ -140,17 +141,17 @@ export function init() {
             tableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('search')}</span>
-                    <p class="empty-title">Sin resultados</p>
-                    <p class="empty-text">No hay equipos que coincidan con los filtros actuales.</p>
-                    <button type="button" class="btn btn-secondary" data-action="clear-filters">Limpiar filtros</button>
+                    <p class="empty-title">${escapeHtml(t('common_no_results'))}</p>
+                    <p class="empty-text">${escapeHtml(t('dev_empty_filtered_text'))}</p>
+                    <button type="button" class="btn btn-secondary" data-action="clear-filters">${escapeHtml(t('dev_clear_filters'))}</button>
                 </div>`;
         } else {
             tableWrap.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('devices')}</span>
-                    <p class="empty-title">Aún no hay equipos registrados</p>
-                    <p class="empty-text">Cuando un cliente RustDesk se conecte con la URL de la API aparecerá en esta lista.</p>
-                    <a class="btn btn-secondary" href="${escapeHtml(url('panel'))}">Ver guía de conexión</a>
+                    <p class="empty-title">${escapeHtml(t('dev_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('dev_empty_text'))}</p>
+                    <a class="btn btn-secondary" href="${escapeHtml(url('panel'))}">${escapeHtml(t('dev_view_guide'))}</a>
                 </div>`;
         }
         paginationEl.innerHTML = '';
@@ -164,7 +165,7 @@ export function init() {
 
         const rows = state.items.map((device) => {
             const id = device.id;
-            const name = device.alias || device.hostname || device.rustdesk_id || 'Equipo sin alias';
+            const name = device.alias || device.hostname || device.rustdesk_id || t('dev_unnamed_alias');
             const nameAttr = escapeHtml(name);
             const subParts = [];
             if (device.hostname && device.alias) {
@@ -178,9 +179,9 @@ export function init() {
             }
             const credentials = Number(device.credentials_count) || 0;
             const credBadge = credentials > 0
-                ? `<span class="cred-count" title="${credentials} ${credentials === 1 ? 'credencial guardada' : 'credenciales guardadas'}">${icon('key', 'icon icon-xs')}${escapeHtml(String(credentials))}</span>`
+                ? `<span class="cred-count" title="${escapeHtml(t(credentials === 1 ? 'dev_cred_count_one' : 'dev_cred_count_other', { n: credentials }))}">${icon('key', 'icon icon-xs')}${escapeHtml(String(credentials))}</span>`
                 : '';
-            return `<tr class="row-clickable" data-device-id="${escapeHtml(String(id))}" tabindex="0" aria-label="Abrir detalles de ${nameAttr}">
+            return `<tr class="row-clickable" data-device-id="${escapeHtml(String(id))}" tabindex="0" aria-label="${escapeHtml(t('dev_row_open_aria', { name }))}">
                 <td>
                     <div class="cell-main">${escapeHtml(name)}${credBadge}</div>
                     ${subParts.length ? `<div class="cell-sub">${escapeHtml(subParts.join(' · '))}</div>` : ''}
@@ -191,9 +192,9 @@ export function init() {
                 <td title="${escapeHtml(formatDateTime(device.last_seen_at))}">${escapeHtml(formatRelative(device.last_seen_at))}</td>
                 <td>${onlineBadge(Boolean(device.online))}</td>
                 <td class="cell-actions">
-                    <button type="button" class="icon-btn icon-btn-sm" data-action="open-device" data-id="${escapeHtml(String(id))}" aria-label="Ver detalles de ${nameAttr}" title="Detalles">${icon('eye', 'icon icon-sm')}</button>
-                    <button type="button" class="icon-btn icon-btn-sm" data-action="copy-id" data-id="${escapeHtml(device.rustdesk_id || '')}" aria-label="Copiar ID de ${nameAttr}" title="Copiar ID">${icon('copy', 'icon icon-sm')}</button>
-                    <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-action="delete-device-row" data-id="${escapeHtml(String(id))}" data-name="${nameAttr}" aria-label="Eliminar ${nameAttr}" title="Eliminar">${icon('trash', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm" data-action="open-device" data-id="${escapeHtml(String(id))}" aria-label="${escapeHtml(t('dev_view_details_aria', { name }))}" title="${escapeHtml(t('common_details'))}">${icon('eye', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm" data-action="copy-id" data-id="${escapeHtml(device.rustdesk_id || '')}" aria-label="${escapeHtml(t('dev_copy_id_aria', { name }))}" title="${escapeHtml(t('dev_copy_id_title'))}">${icon('copy', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-action="delete-device-row" data-id="${escapeHtml(String(id))}" data-name="${nameAttr}" aria-label="${escapeHtml(t('common_delete_named', { name }))}" title="${escapeHtml(t('common_delete'))}">${icon('trash', 'icon icon-sm')}</button>
                 </td>
             </tr>`;
         }).join('');
@@ -202,13 +203,13 @@ export function init() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Equipo</th>
-                        <th scope="col">ID</th>
-                        <th scope="col">Hostname</th>
-                        <th scope="col">SO</th>
-                        <th scope="col">Último visto</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                        <th scope="col">${escapeHtml(t('common_device'))}</th>
+                        <th scope="col">${escapeHtml(t('common_id'))}</th>
+                        <th scope="col">${escapeHtml(t('common_hostname'))}</th>
+                        <th scope="col">${escapeHtml(t('common_os'))}</th>
+                        <th scope="col">${escapeHtml(t('common_last_seen'))}</th>
+                        <th scope="col">${escapeHtml(t('common_status'))}</th>
+                        <th scope="col"><span class="sr-only">${escapeHtml(t('common_actions'))}</span></th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -247,7 +248,7 @@ export function init() {
                 return;
             }
             state.loading = false;
-            const message = error && error.message ? error.message : 'Error desconocido.';
+            const message = error && error.message ? error.message : t('err_unknown');
             if (background) {
                 toast(message, 'error');
             } else {
@@ -332,7 +333,7 @@ export function init() {
             return;
         }
         const device = drawerDevice;
-        const name = device.alias || device.hostname || device.rustdesk_id || 'Equipo';
+        const name = device.alias || device.hostname || device.rustdesk_id || t('common_device');
         drawer.setTitle(name, device.rustdesk_id ? `ID ${device.rustdesk_id}` : '');
     }
 
@@ -345,8 +346,8 @@ export function init() {
             list.innerHTML = `
                 <div class="empty empty-sm">
                     <span class="empty-icon">${icon('key')}</span>
-                    <p class="empty-title">Sin credenciales guardadas</p>
-                    <p class="empty-text">Guarda contraseñas del equipo cifradas en el servidor.</p>
+                    <p class="empty-title">${escapeHtml(t('dev_creds_empty_title'))}</p>
+                    <p class="empty-text">${escapeHtml(t('dev_creds_empty_text'))}</p>
                 </div>`;
             return;
         }
@@ -354,21 +355,21 @@ export function init() {
         list.innerHTML = drawerCreds.map((cred) => {
             const id = String(cred.id ?? '');
             const idAttr = escapeHtml(id);
-            const label = cred.label || 'Sin etiqueta';
+            const label = cred.label || t('dev_cred_no_label');
             const labelAttr = escapeHtml(label);
             return `<article class="cred-item" data-cred-id="${idAttr}">
                 <div class="cred-info">
                     <p class="cred-label">${escapeHtml(label)}</p>
-                    <p class="cred-meta">Creada ${escapeHtml(formatDateTime(cred.created_at))}</p>
+                    <p class="cred-meta">${escapeHtml(t('dev_cred_created', { date: formatDateTime(cred.created_at) }))}</p>
                     <p class="cred-secret-wrap"><code class="cred-secret mono" data-cred-secret hidden></code></p>
                 </div>
                 <div class="cred-actions">
                     <button type="button" class="btn btn-secondary btn-sm" data-drawer-action="reveal-cred" data-cred-id="${idAttr}" aria-pressed="false">
                         ${icon('eye', 'icon icon-sm')}
-                        <span>Revelar</span>
+                        <span>${escapeHtml(t('dev_cred_reveal'))}</span>
                     </button>
-                    <button type="button" class="icon-btn icon-btn-sm" data-drawer-action="copy-cred" data-cred-id="${idAttr}" aria-label="Copiar secreto de ${labelAttr}" title="Copiar">${icon('copy', 'icon icon-sm')}</button>
-                    <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-drawer-action="delete-cred" data-cred-id="${idAttr}" aria-label="Eliminar credencial ${labelAttr}" title="Eliminar">${icon('trash', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm" data-drawer-action="copy-cred" data-cred-id="${idAttr}" aria-label="${escapeHtml(t('dev_cred_copy_aria', { label }))}" title="${escapeHtml(t('common_copy'))}">${icon('copy', 'icon icon-sm')}</button>
+                    <button type="button" class="icon-btn icon-btn-sm icon-btn-danger" data-drawer-action="delete-cred" data-cred-id="${idAttr}" aria-label="${escapeHtml(t('dev_cred_delete_aria', { label }))}" title="${escapeHtml(t('common_delete'))}">${icon('trash', 'icon icon-sm')}</button>
                 </div>
             </article>`;
         }).join('');
@@ -386,57 +387,55 @@ export function init() {
         drawer.body.innerHTML = `
             <section class="drawer-section">
                 <div class="drawer-section-head">
-                    <h3>Información del equipo</h3>
-                    ${d.online
-                        ? '<span class="badge badge-success"><span class="badge-dot"></span>En línea</span>'
-                        : '<span class="badge badge-neutral"><span class="badge-dot"></span>Fuera de línea</span>'}
+                    <h3>${escapeHtml(t('dev_info_title'))}</h3>
+                    ${d.online ? onlineBadge(true) : onlineBadge(false)}
                 </div>
                 <dl class="facts">
                     <div class="fact">
-                        <dt>ID RustDesk</dt>
+                        <dt>${escapeHtml(t('dev_rustdesk_id'))}</dt>
                         <dd class="fact-inline">
                             <span class="mono">${escapeHtml(d.rustdesk_id || '—')}</span>
-                            <button type="button" class="icon-btn icon-btn-sm" data-drawer-action="copy-id" aria-label="Copiar ID RustDesk" title="Copiar ID">${icon('copy', 'icon icon-sm')}</button>
-                            <button type="button" class="icon-btn icon-btn-sm" data-drawer-action="add-to-ab" aria-label="Añadir a mi libreta" title="Añadir a mi libreta">${icon('addressbook', 'icon icon-sm')}</button>
+                            <button type="button" class="icon-btn icon-btn-sm" data-drawer-action="copy-id" aria-label="${escapeHtml(t('dev_copy_rustdesk_id_aria'))}" title="${escapeHtml(t('dev_copy_id_title'))}">${icon('copy', 'icon icon-sm')}</button>
+                            <button type="button" class="icon-btn icon-btn-sm" data-drawer-action="add-to-ab" aria-label="${escapeHtml(t('dev_add_to_ab_aria'))}" title="${escapeHtml(t('dev_add_to_ab_aria'))}">${icon('addressbook', 'icon icon-sm')}</button>
                         </dd>
                     </div>
-                    <div class="fact"><dt>Alias</dt><dd>${escapeHtml(d.alias || '—')}</dd></div>
-                    <div class="fact"><dt>Cliente</dt><dd>${escapeHtml(d.client_name || '—')}</dd></div>
-                    <div class="fact"><dt>Hostname</dt><dd>${escapeHtml(d.hostname || '—')}</dd></div>
-                    <div class="fact"><dt>Usuario del sistema</dt><dd>${escapeHtml(d.username || '—')}</dd></div>
-                    <div class="fact"><dt>Sistema operativo</dt><dd>${escapeHtml(d.os || '—')}</dd></div>
-                    <div class="fact"><dt>CPU</dt><dd>${escapeHtml(d.cpu || '—')}</dd></div>
-                    <div class="fact"><dt>Memoria</dt><dd>${escapeHtml(formatBytes(d.memory))}</dd></div>
-                    <div class="fact"><dt>Versión RustDesk</dt><dd>${escapeHtml(d.version || '—')}</dd></div>
-                    <div class="fact"><dt>Última IP</dt><dd class="mono">${escapeHtml(d.last_ip || '—')}</dd></div>
-                    <div class="fact"><dt>Primer avistamiento</dt><dd>${escapeHtml(formatDateTime(d.first_seen_at))}</dd></div>
-                    <div class="fact"><dt>Último latido</dt><dd title="${escapeHtml(formatDateTime(d.last_seen_at))}">${escapeHtml(formatRelative(d.last_seen_at))}</dd></div>
-                    <div class="fact"><dt>Usuario del panel</dt><dd>${escapeHtml(panelUser || '—')}</dd></div>
-                    <div class="fact"><dt>UUID</dt><dd class="mono">${escapeHtml(d.uuid || '—')}</dd></div>
-                    ${d.notes ? `<div class="fact fact-wide"><dt>Notas</dt><dd class="pre-wrap">${escapeHtml(d.notes)}</dd></div>` : ''}
+                    <div class="fact"><dt>${escapeHtml(t('common_alias'))}</dt><dd>${escapeHtml(d.alias || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_client'))}</dt><dd>${escapeHtml(d.client_name || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('common_hostname'))}</dt><dd>${escapeHtml(d.hostname || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_system_user'))}</dt><dd>${escapeHtml(d.username || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_os'))}</dt><dd>${escapeHtml(d.os || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_cpu'))}</dt><dd>${escapeHtml(d.cpu || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_memory'))}</dt><dd>${escapeHtml(formatBytes(d.memory))}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_rustdesk_version'))}</dt><dd>${escapeHtml(d.version || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_last_ip'))}</dt><dd class="mono">${escapeHtml(d.last_ip || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_first_seen'))}</dt><dd>${escapeHtml(formatDateTime(d.first_seen_at))}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_last_heartbeat'))}</dt><dd title="${escapeHtml(formatDateTime(d.last_seen_at))}">${escapeHtml(formatRelative(d.last_seen_at))}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('dev_panel_user'))}</dt><dd>${escapeHtml(panelUser || '—')}</dd></div>
+                    <div class="fact"><dt>${escapeHtml(t('common_uuid'))}</dt><dd class="mono">${escapeHtml(d.uuid || '—')}</dd></div>
+                    ${d.notes ? `<div class="fact fact-wide"><dt>${escapeHtml(t('dev_notes'))}</dt><dd class="pre-wrap">${escapeHtml(d.notes)}</dd></div>` : ''}
                 </dl>
             </section>
 
             <section class="drawer-section">
-                <h3>Editar equipo</h3>
+                <h3>${escapeHtml(t('dev_edit_title'))}</h3>
                 <form id="device-edit-form" class="form-stack">
                     <div class="field">
-                        <label for="device-alias">Alias</label>
+                        <label for="device-alias">${escapeHtml(t('common_alias'))}</label>
                         <input class="input" id="device-alias" name="alias" type="text" maxlength="190" value="${escapeHtml(d.alias || '')}">
                     </div>
                     <div class="field">
-                        <label for="device-client">Cliente</label>
+                        <label for="device-client">${escapeHtml(t('dev_client'))}</label>
                         <input class="input" id="device-client" name="client_name" type="text" maxlength="190" value="${escapeHtml(d.client_name || '')}">
-                        <p class="hint">Empresa, grupo o persona a la que pertenece el equipo.</p>
+                        <p class="hint">${escapeHtml(t('dev_client_hint'))}</p>
                     </div>
                     <div class="field">
-                        <label for="device-notes">Notas</label>
+                        <label for="device-notes">${escapeHtml(t('dev_notes'))}</label>
                         <textarea class="textarea" id="device-notes" name="notes" rows="3">${notesValue}</textarea>
                     </div>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">
                             ${icon('check', 'icon icon-sm')}
-                            <span>Guardar cambios</span>
+                            <span>${escapeHtml(t('common_save'))}</span>
                         </button>
                     </div>
                 </form>
@@ -444,42 +443,42 @@ export function init() {
 
             <section class="drawer-section">
                 <div class="drawer-section-head">
-                    <h3>Baúl de credenciales</h3>
+                    <h3>${escapeHtml(t('dev_vault_title'))}</h3>
                     <button type="button" class="btn btn-secondary btn-sm" data-drawer-action="toggle-cred-form" aria-expanded="false" aria-controls="cred-add-form">
                         ${icon('plus', 'icon icon-sm')}
-                        <span>Agregar</span>
+                        <span>${escapeHtml(t('common_add'))}</span>
                     </button>
                 </div>
                 <form id="cred-add-form" class="form-stack cred-form" hidden>
                     <div class="field">
-                        <label for="cred-label">Etiqueta</label>
-                        <input class="input" id="cred-label" name="label" type="text" required maxlength="128" placeholder="Ej.: Administrador, RDP, Router" autocomplete="off">
+                        <label for="cred-label">${escapeHtml(t('dev_cred_label'))}</label>
+                        <input class="input" id="cred-label" name="label" type="text" required maxlength="128" placeholder="${escapeHtml(t('dev_cred_label_placeholder'))}" autocomplete="off">
                     </div>
                     <div class="field">
-                        <label for="cred-secret">Contraseña o secreto</label>
+                        <label for="cred-secret">${escapeHtml(t('dev_cred_secret_label'))}</label>
                         <div class="password-field">
-                            <input class="input" id="cred-secret" name="secret" type="password" required autocomplete="new-password" placeholder="Se guardará cifrado">
-                            <button type="button" class="icon-btn password-toggle" data-drawer-action="toggle-secret" aria-label="Mostrar secreto" aria-pressed="false">
+                            <input class="input" id="cred-secret" name="secret" type="password" required autocomplete="new-password" placeholder="${escapeHtml(t('dev_cred_secret_placeholder'))}">
+                            <button type="button" class="icon-btn password-toggle" data-drawer-action="toggle-secret" aria-label="${escapeHtml(t('dev_show_secret'))}" aria-pressed="false">
                                 ${icon('eye', 'icon icon-eye')}
                                 ${icon('eye-off', 'icon icon-eye-off')}
                             </button>
                         </div>
                     </div>
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary btn-sm">Guardar credencial</button>
-                        <button type="button" class="btn btn-ghost btn-sm" data-drawer-action="toggle-cred-form">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-sm">${escapeHtml(t('dev_cred_save'))}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-drawer-action="toggle-cred-form">${escapeHtml(t('common_cancel'))}</button>
                     </div>
                 </form>
                 <div id="cred-list" class="cred-list"></div>
             </section>
 
             <section class="drawer-section drawer-danger-zone">
-                <h3>Zona peligrosa</h3>
-                <p class="hint">Eliminar el equipo lo quita del panel de forma permanente.</p>
+                <h3>${escapeHtml(t('dev_danger_zone'))}</h3>
+                <p class="hint">${escapeHtml(t('dev_danger_hint'))}</p>
                 <div>
                     <button type="button" class="btn btn-danger btn-sm" data-drawer-action="delete-device">
                         ${icon('trash', 'icon icon-sm')}
-                        <span>Eliminar equipo</span>
+                        <span>${escapeHtml(t('dev_delete'))}</span>
                     </button>
                 </div>
             </section>
@@ -507,7 +506,7 @@ export function init() {
             button.setAttribute('aria-pressed', String(visible));
             const label = button.querySelector('span');
             if (label) {
-                label.textContent = visible ? 'Ocultar' : 'Revelar';
+                label.textContent = visible ? t('dev_cred_hide') : t('dev_cred_reveal');
             }
         }
         if (code && !visible) {
@@ -555,7 +554,7 @@ export function init() {
             if (!drawer || !findCredItem(credId)) {
                 return;
             }
-            code.textContent = secret || '(vacío)';
+            code.textContent = secret || t('dev_cred_empty_value');
             code.hidden = false;
             setCredentialVisibility(credId, true);
             const existing = drawerTimers.get(key);
@@ -570,7 +569,7 @@ export function init() {
             }, REVEAL_TIMEOUT_MS);
             drawerTimers.set(key, timeout);
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo revelar la credencial', 'error');
+            toast(error && error.message ? error.message : t('dev_err_reveal'), 'error');
         } finally {
             if (button.isConnected) {
                 button.disabled = false;
@@ -582,22 +581,22 @@ export function init() {
         try {
             const secret = await fetchSecret(credId);
             if (!secret) {
-                toast('La credencial está vacía', 'warning');
+                toast(t('dev_cred_empty_toast'), 'warning');
                 return;
             }
-            copyText(secret, 'Secreto copiado');
+            copyText(secret, t('toast_secret_copied'));
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo obtener el secreto', 'error');
+            toast(error && error.message ? error.message : t('dev_err_fetch_secret'), 'error');
         }
     }
 
     async function handleDeleteCred(credId) {
         const cred = drawerCreds.find((item) => String(item.id) === String(credId));
-        const label = cred && cred.label ? cred.label : 'Sin etiqueta';
+        const label = cred && cred.label ? cred.label : t('dev_cred_no_label');
         const confirmed = await confirmDialog({
-            title: 'Eliminar credencial',
-            message: `¿Eliminar la credencial «${label}»? Esta acción no se puede deshacer.`,
-            confirmText: 'Eliminar',
+            title: t('dev_cred_delete_title'),
+            message: t('dev_cred_delete_message', { label }),
+            confirmText: t('common_delete'),
             danger: true,
         });
         if (!confirmed) {
@@ -605,7 +604,7 @@ export function init() {
         }
         try {
             await api.del(`panel/api/credentials/${encodeURIComponent(credId)}`);
-            toast('Credencial eliminada', 'success');
+            toast(t('toast_cred_deleted'), 'success');
             const key = String(credId);
             const timer = drawerTimers.get(key);
             if (timer) {
@@ -619,7 +618,7 @@ export function init() {
             renderCredentials();
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo eliminar la credencial', 'error');
+            toast(error && error.message ? error.message : t('dev_err_delete_cred'), 'error');
         }
     }
 
@@ -640,7 +639,7 @@ export function init() {
         }
         try {
             const updated = await api.put(`panel/api/devices/${encodeURIComponent(previous.id)}`, payload);
-            toast('Equipo actualizado', 'success');
+            toast(t('toast_device_updated'), 'success');
             if (drawer) {
                 drawerDevice = updated && typeof updated === 'object'
                     ? { ...previous, ...payload, ...updated }
@@ -649,7 +648,7 @@ export function init() {
             }
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo guardar el equipo', 'error');
+            toast(error && error.message ? error.message : t('dev_err_save'), 'error');
             if (submit && submit.isConnected) {
                 submit.disabled = false;
             }
@@ -664,7 +663,7 @@ export function init() {
         const label = String(data.get('label') || '').trim();
         const secret = String(data.get('secret') || '');
         if (!label || !secret) {
-            toast('Indica una etiqueta y el secreto', 'warning');
+            toast(t('dev_err_label_secret'), 'warning');
             return;
         }
         const submit = form.querySelector('[type="submit"]');
@@ -673,7 +672,7 @@ export function init() {
         }
         try {
             await api.post(`panel/api/devices/${encodeURIComponent(drawerDevice.id)}/credentials`, { label, secret });
-            toast('Credencial guardada', 'success');
+            toast(t('toast_cred_saved'), 'success');
             form.reset();
             form.hidden = true;
             const headBtn = drawer.el.querySelector('.drawer-section-head [data-drawer-action="toggle-cred-form"]');
@@ -690,7 +689,7 @@ export function init() {
             }
             load({ background: true });
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo guardar la credencial', 'error');
+            toast(error && error.message ? error.message : t('dev_err_save_cred'), 'error');
             if (submit && submit.isConnected) {
                 submit.disabled = false;
             }
@@ -699,9 +698,9 @@ export function init() {
 
     async function deleteDevice(id, name, afterDelete) {
         const confirmed = await confirmDialog({
-            title: 'Eliminar equipo',
-            message: `¿Eliminar «${name}» del panel? Esta acción no se puede deshacer.`,
-            confirmText: 'Eliminar equipo',
+            title: t('dev_delete_title'),
+            message: t('dev_delete_message', { name }),
+            confirmText: t('dev_delete'),
             danger: true,
         });
         if (!confirmed) {
@@ -709,13 +708,13 @@ export function init() {
         }
         try {
             await api.del(`panel/api/devices/${encodeURIComponent(id)}`);
-            toast('Equipo eliminado', 'success');
+            toast(t('toast_device_deleted'), 'success');
             if (typeof afterDelete === 'function') {
                 afterDelete();
             }
             load();
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo eliminar el equipo', 'error');
+            toast(error && error.message ? error.message : t('dev_err_delete'), 'error');
         }
     }
 
@@ -750,7 +749,7 @@ export function init() {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         button.setAttribute('aria-pressed', String(show));
-        button.setAttribute('aria-label', show ? 'Ocultar secreto' : 'Mostrar secreto');
+        button.setAttribute('aria-label', show ? t('dev_hide_secret') : t('dev_show_secret'));
     }
 
     async function addDeviceToAddressBook(device) {
@@ -760,9 +759,9 @@ export function init() {
         try {
             const result = await api.post(`panel/api/devices/${encodeURIComponent(device.id)}/addressbook`);
             const created = Boolean(result && result.created);
-            toast(created ? 'Equipo añadido a tu libreta' : 'El equipo ya estaba en tu libreta', created ? 'success' : 'info');
+            toast(created ? t('toast_ab_added') : t('toast_ab_exists'), created ? 'success' : 'info');
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudo añadir a la libreta', 'error');
+            toast(error && error.message ? error.message : t('dev_err_ab_add'), 'error');
         }
     }
 
@@ -776,14 +775,14 @@ export function init() {
             const added = Number(result && result.added) || 0;
             const existing = Number(result && result.existing) || 0;
             if (added > 0) {
-                toast(`${added} equipo(s) añadido(s) a tu libreta`, 'success');
+                toast(t(added === 1 ? 'toast_import_added_one' : 'toast_import_added_other', { count: added }), 'success');
             } else if (existing > 0) {
-                toast('Los equipos ya estaban en tu libreta', 'info');
+                toast(t('toast_import_existing'), 'info');
             } else {
-                toast('No hay equipos para importar', 'info');
+                toast(t('toast_import_none'), 'info');
             }
         } catch (error) {
-            toast(error && error.message ? error.message : 'No se pudieron importar los equipos', 'error');
+            toast(error && error.message ? error.message : t('dev_err_import'), 'error');
         } finally {
             importAbBtn.disabled = false;
         }
@@ -798,7 +797,7 @@ export function init() {
             const action = button.dataset.drawerAction;
             if (action === 'copy-id') {
                 if (drawerDevice && drawerDevice.rustdesk_id) {
-                    copyText(drawerDevice.rustdesk_id, 'ID copiado');
+                    copyText(drawerDevice.rustdesk_id, t('toast_id_copied'));
                 }
             } else if (action === 'add-to-ab') {
                 if (drawerDevice) {
@@ -816,7 +815,7 @@ export function init() {
                 handleDeleteCred(button.dataset.credId);
             } else if (action === 'delete-device') {
                 if (drawerDevice) {
-                    const name = drawerDevice.alias || drawerDevice.hostname || drawerDevice.rustdesk_id || 'este equipo';
+                    const name = drawerDevice.alias || drawerDevice.hostname || drawerDevice.rustdesk_id || t('dev_this_device');
                     deleteDevice(drawerDevice.id, name, () => closeDrawer());
                 }
             } else if (action === 'retry') {
@@ -846,7 +845,7 @@ export function init() {
         const seq = ++drawerSeq;
         currentDeviceId = id;
         const controller = openDrawer({
-            title: 'Equipo',
+            title: t('common_device'),
             subtitle: '',
             body: drawerLoadingHtml(),
             onClose: () => {
@@ -867,7 +866,7 @@ export function init() {
                 return;
             }
             if (!device || typeof device !== 'object') {
-                throw new Error('No se encontró el equipo.');
+                throw new Error(t('dev_err_not_found'));
             }
             drawerDevice = device;
             drawerCreds = normalizeCreds(creds);
@@ -876,14 +875,14 @@ export function init() {
             if (seq !== drawerSeq || !drawer) {
                 return;
             }
-            const message = error && error.message ? error.message : 'No se pudo cargar el equipo.';
-            drawer.setTitle('Equipo');
+            const message = error && error.message ? error.message : t('dev_err_load');
+            drawer.setTitle(t('common_device'));
             drawer.body.innerHTML = `
                 <div class="empty">
                     <span class="empty-icon">${icon('alert')}</span>
-                    <p class="empty-title">No se pudo cargar el equipo</p>
+                    <p class="empty-title">${escapeHtml(t('dev_load_error_title'))}</p>
                     <p class="empty-text">${escapeHtml(message)}</p>
-                    <button type="button" class="btn btn-secondary" data-drawer-action="retry">${icon('refresh', 'icon icon-sm')}<span>Reintentar</span></button>
+                    <button type="button" class="btn btn-secondary" data-drawer-action="retry">${icon('refresh', 'icon icon-sm')}<span>${escapeHtml(t('common_retry'))}</span></button>
                 </div>`;
         }
     }
@@ -933,10 +932,10 @@ export function init() {
             } else if (action === 'copy-id') {
                 const value = actionBtn.dataset.id || '';
                 if (value) {
-                    copyText(value, 'ID copiado');
+                    copyText(value, t('toast_id_copied'));
                 }
             } else if (action === 'delete-device-row') {
-                deleteDevice(Number(actionBtn.dataset.id), actionBtn.dataset.name || 'este equipo');
+                deleteDevice(Number(actionBtn.dataset.id), actionBtn.dataset.name || t('dev_this_device'));
             } else if (action === 'clear-filters') {
                 clearFilters();
             } else if (action === 'retry') {

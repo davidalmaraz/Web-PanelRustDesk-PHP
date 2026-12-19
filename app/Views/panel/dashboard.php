@@ -4,20 +4,20 @@
 <div id="dashboard-root" class="page">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Dashboard</h1>
-            <p class="page-subtitle">Resumen del estado de los equipos y de la actividad reciente.</p>
+            <h1 class="page-title"><?= esc(lang('Panel.dash_title')) ?></h1>
+            <p class="page-subtitle"><?= esc(lang('Panel.dash_subtitle')) ?></p>
         </div>
         <div class="page-actions">
             <button type="button" class="btn btn-secondary" id="dash-refresh">
                 <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
-                <span>Actualizar</span>
+                <span><?= esc(lang('Panel.common_refresh')) ?></span>
             </button>
         </div>
     </div>
 
     <div id="dash-error" hidden></div>
 
-    <section class="stats-grid" id="stats-grid" aria-label="Estadísticas generales" aria-live="polite">
+    <section class="stats-grid" id="stats-grid" aria-label="<?= esc(lang('Panel.dash_stats_aria'), 'attr') ?>" aria-live="polite">
         <?php for ($i = 0; $i < 4; $i++): ?>
             <article class="stat-card card" aria-hidden="true">
                 <div class="stat-head">
@@ -35,11 +35,11 @@
             <section class="card" aria-labelledby="recent-devices-title">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title" id="recent-devices-title">Equipos recientes</h2>
-                        <p class="card-subtitle">Últimos equipos que han enviado señal al panel.</p>
+                        <h2 class="card-title" id="recent-devices-title"><?= esc(lang('Panel.dash_recent_devices')) ?></h2>
+                        <p class="card-subtitle"><?= esc(lang('Panel.dash_recent_devices_sub')) ?></p>
                     </div>
                     <a class="btn btn-ghost btn-sm" href="<?= esc(base_url('panel/devices'), 'attr') ?>">
-                        <span>Ver todos</span>
+                        <span><?= esc(lang('Panel.common_view_all')) ?></span>
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
                     </a>
                 </div>
@@ -48,12 +48,12 @@
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Equipo</th>
-                                    <th scope="col">ID</th>
-                                    <th scope="col">SO</th>
-                                    <th scope="col">Estado</th>
-                                    <th scope="col">Último visto</th>
-                                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                                    <th scope="col"><?= esc(lang('Panel.common_device')) ?></th>
+                                    <th scope="col"><?= esc(lang('Panel.common_id')) ?></th>
+                                    <th scope="col"><?= esc(lang('Panel.common_os')) ?></th>
+                                    <th scope="col"><?= esc(lang('Panel.common_status')) ?></th>
+                                    <th scope="col"><?= esc(lang('Panel.common_last_seen')) ?></th>
+                                    <th scope="col"><span class="sr-only"><?= esc(lang('Panel.common_actions')) ?></span></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -76,8 +76,8 @@
             <section class="card guide-card" aria-labelledby="guide-title">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title" id="guide-title">Conectar un cliente</h2>
-                        <p class="card-subtitle">Configura RustDesk para que sincronice con este panel.</p>
+                        <h2 class="card-title" id="guide-title"><?= esc(lang('Panel.dash_guide_title')) ?></h2>
+                        <p class="card-subtitle"><?= esc(lang('Panel.dash_guide_subtitle')) ?></p>
                     </div>
                 </div>
                 <div class="card-body guide-body">
@@ -85,21 +85,21 @@
                         <li>
                             <span class="step-num" aria-hidden="true">1</span>
                             <div>
-                                <strong>Instala RustDesk</strong>
-                                <p>Usa el cliente oficial en el equipo que quieras administrar.</p>
+                                <strong><?= esc(lang('Panel.dash_guide_step1_title')) ?></strong>
+                                <p><?= esc(lang('Panel.dash_guide_step1_text')) ?></p>
                             </div>
                         </li>
                         <li>
                             <span class="step-num" aria-hidden="true">2</span>
                             <div>
-                                <strong>Configura el Servidor API</strong>
-                                <p>Abre <em>Ajustes → Red</em> y pega la URL de la API. Deja <em>Servidor ID</em>, <em>Servidor Relay</em> y <em>Key</em> vacíos para seguir usando los servidores públicos de RustDesk.</p>
+                                <strong><?= esc(lang('Panel.dash_guide_step2_title')) ?></strong>
+                                <p><?= lang('Panel.dash_guide_step2_text') ?></p>
                                 <div class="copy-field">
-                                    <label class="sr-only" for="guide-api-url">URL de la API</label>
+                                    <label class="sr-only" for="guide-api-url"><?= esc(lang('Panel.common_api_url')) ?></label>
                                     <input class="input mono" id="guide-api-url" type="text" readonly value="">
                                     <button type="button" class="btn btn-secondary btn-sm" id="guide-copy-url">
                                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy"></use></svg>
-                                        <span>Copiar URL</span>
+                                        <span><?= esc(lang('Panel.common_copy_url')) ?></span>
                                     </button>
                                 </div>
                             </div>
@@ -107,20 +107,21 @@
                         <li>
                             <span class="step-num" aria-hidden="true">3</span>
                             <div>
-                                <strong>Inicia sesión</strong>
-                                <p>Entra en el cliente con tu usuario del panel para registrar el equipo y sincronizar la libreta.</p>
+                                <strong><?= esc(lang('Panel.dash_guide_step3_title')) ?></strong>
+                                <p><?= esc(lang('Panel.dash_guide_step3_text')) ?></p>
                             </div>
                         </li>
                     </ol>
                     <div class="guide-actions">
                         <button type="button" class="btn btn-secondary btn-sm" id="guide-copy-instructions">
                             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy"></use></svg>
-                            <span>Copiar indicaciones</span>
+                            <span><?= esc(lang('Panel.dash_guide_copy_instructions')) ?></span>
                         </button>
                     </div>
                     <p class="hint guide-threshold">
-                        Un equipo se marca como <strong>en línea</strong> si su último latido tiene menos de
-                        <span id="guide-threshold">—</span>. Último latido recibido: <span id="guide-last-heartbeat">—</span>.
+                        <?= lang('Panel.dash_guide_threshold_before') ?>
+                        <span id="guide-threshold">—</span><?= esc(lang('Panel.dash_guide_threshold_after')) ?>
+                        <span id="guide-last-heartbeat">—</span>.
                     </p>
                 </div>
             </section>
@@ -130,11 +131,11 @@
             <section class="card" aria-labelledby="recent-audits-title">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title" id="recent-audits-title">Actividad reciente</h2>
-                        <p class="card-subtitle">Últimos eventos de conexión y acciones.</p>
+                        <h2 class="card-title" id="recent-audits-title"><?= esc(lang('Panel.dash_recent_audits')) ?></h2>
+                        <p class="card-subtitle"><?= esc(lang('Panel.dash_recent_audits_sub')) ?></p>
                     </div>
                     <a class="btn btn-ghost btn-sm" href="<?= esc(base_url('panel/audit'), 'attr') ?>">
-                        <span>Ver todo</span>
+                        <span><?= esc(lang('Panel.dash_view_all_audit')) ?></span>
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
                     </a>
                 </div>

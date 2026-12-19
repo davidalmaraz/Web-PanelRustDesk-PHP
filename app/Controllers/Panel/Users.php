@@ -10,7 +10,7 @@ class Users extends BasePanelController
     public function index()
     {
         return $this->render('panel/users', [
-            'title'  => 'Usuarios',
+            'title'  => lang('Messages.title_users'),
             'active' => 'users',
         ]);
     }

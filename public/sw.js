@@ -4,7 +4,7 @@
 // - Estáticos: stale-while-revalidate.
 // - API (/api/ y /panel/api/): siempre network-only (no se intercepta).
 
-const CACHE_NAME = 'rustpanel-v4';
+const CACHE_NAME = 'rustpanel-v5';
 
 // Rutas relativas a la ubicación del SW (funciona en subcarpetas).
 const SHELL_ASSETS = [
@@ -18,6 +18,7 @@ const SHELL_ASSETS = [
   './assets/js/app.js',
   './assets/js/theme.js',
   './assets/js/api.js',
+  './assets/js/i18n.js',
   './assets/js/ui.js',
   './assets/js/pages/dashboard.js',
   './assets/js/pages/devices.js',

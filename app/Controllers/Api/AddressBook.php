@@ -22,7 +22,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $userId    = (int) $user['id'];
@@ -69,13 +69,13 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $input = $this->input();
 
             if (! array_key_exists('data', $input)) {
-                return $this->failApi('Datos inválidos', 400);
+                return $this->failApi(lang('Messages.api_invalid_data'), 400);
             }
 
             $data = $input['data'];
@@ -84,14 +84,14 @@ class AddressBook extends BaseApiController
                 $decoded = json_decode($data, true);
 
                 if (! is_array($decoded)) {
-                    return $this->failApi('Datos inválidos', 400);
+                    return $this->failApi(lang('Messages.api_invalid_data'), 400);
                 }
 
                 $data = $decoded;
             }
 
             if (! is_array($data)) {
-                return $this->failApi('Datos inválidos', 400);
+                return $this->failApi(lang('Messages.api_invalid_data'), 400);
             }
 
             $tags = PeerModel::normalizeTags($data['tags'] ?? []);
@@ -137,7 +137,7 @@ class AddressBook extends BaseApiController
     {
         return $this->handle(function (): ResponseInterface {
             if ($this->apiAuth->authenticate() === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             return $this->json(['max_peer_one_ab' => 0]);
@@ -150,7 +150,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = (new AddressBookModel())->ensureForUser((int) $user['id']);
@@ -163,7 +163,7 @@ class AddressBook extends BaseApiController
     {
         return $this->handle(function (): ResponseInterface {
             if ($this->apiAuth->authenticate() === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             return $this->json(['total' => 0, 'data' => []]);
@@ -180,7 +180,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $userId = (int) $user['id'];
@@ -220,7 +220,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -248,7 +248,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -260,7 +260,7 @@ class AddressBook extends BaseApiController
             $peer = $this->input();
 
             if (trim((string) ($peer['id'] ?? $peer['peer_id'] ?? '')) === '') {
-                return $this->failApi('Falta el id del peer', 400);
+                return $this->failApi(lang('Messages.api_peer_id_required'), 400);
             }
 
             (new PeerModel())->upsertPeer((int) $user['id'], (string) $book['guid'], $peer);
@@ -275,7 +275,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -288,13 +288,13 @@ class AddressBook extends BaseApiController
             $peerId = trim((string) ($fields['id'] ?? $fields['peer_id'] ?? ''));
 
             if ($peerId === '') {
-                return $this->failApi('Falta el id del peer', 400);
+                return $this->failApi(lang('Messages.api_peer_id_required'), 400);
             }
 
             $updated = (new PeerModel())->updatePeerPartial((int) $user['id'], $peerId, $fields);
 
             if (! $updated) {
-                return $this->failApi('Peer no encontrado', 404);
+                return $this->failApi(lang('Messages.api_peer_not_found'), 404);
             }
 
             return $this->emptyOk();
@@ -307,7 +307,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -341,7 +341,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -355,7 +355,7 @@ class AddressBook extends BaseApiController
             $color = TagModel::normalizeColor($data['color'] ?? null);
 
             if ($name === '') {
-                return $this->failApi('Falta el nombre de la etiqueta', 400);
+                return $this->failApi(lang('Messages.api_tag_name_required'), 400);
             }
 
             (new TagModel())->upsertTag((int) $user['id'], mb_substr($name, 0, 64), $color);
@@ -370,7 +370,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -384,7 +384,7 @@ class AddressBook extends BaseApiController
             $new  = trim((string) ($data['new'] ?? $data['new_name'] ?? ''));
 
             if ($old === '' || $new === '') {
-                return $this->failApi('Nombres de etiqueta requeridos', 400);
+                return $this->failApi(lang('Messages.api_tag_names_required'), 400);
             }
 
             $old  = mb_substr($old, 0, 64);
@@ -393,11 +393,11 @@ class AddressBook extends BaseApiController
             $tag      = $tagModel->findByName((int) $user['id'], $old);
 
             if ($tag === null) {
-                return $this->failApi('Etiqueta no encontrada', 404);
+                return $this->failApi(lang('Messages.api_tag_not_found'), 404);
             }
 
             if ($new !== $old && $tagModel->findByName((int) $user['id'], $new) !== null) {
-                return $this->failApi('La etiqueta ya existe', 400);
+                return $this->failApi(lang('Messages.api_tag_exists'), 400);
             }
 
             $db = db_connect();
@@ -413,7 +413,7 @@ class AddressBook extends BaseApiController
 
                 // Solo la violación de uk_tag_user se traduce a 400; el resto se propaga.
                 if (str_contains($message, 'Duplicate entry') || str_contains($message, 'uk_tag_user')) {
-                    return $this->failApi('La etiqueta ya existe', 400);
+                    return $this->failApi(lang('Messages.api_tag_exists'), 400);
                 }
 
                 throw $e;
@@ -432,7 +432,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -446,7 +446,7 @@ class AddressBook extends BaseApiController
             $color = TagModel::normalizeColor($data['color'] ?? null);
 
             if ($name === '') {
-                return $this->failApi('Falta el nombre de la etiqueta', 400);
+                return $this->failApi(lang('Messages.api_tag_name_required'), 400);
             }
 
             (new TagModel())->upsertTag((int) $user['id'], mb_substr($name, 0, 64), $color);
@@ -461,7 +461,7 @@ class AddressBook extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             $book = $this->resolveBook($user, $guid);
@@ -513,11 +513,11 @@ class AddressBook extends BaseApiController
         $book = (new AddressBookModel())->findByGuid($guid);
 
         if ($book === null) {
-            return $this->failApi('Libreta no encontrada', 404);
+            return $this->failApi(lang('Messages.api_addressbook_not_found'), 404);
         }
 
         if ((int) $book['user_id'] !== (int) $user['id']) {
-            return $this->failApi('Sin acceso a esta libreta', 403);
+            return $this->failApi(lang('Messages.api_addressbook_forbidden'), 403);
         }
 
         return $book;

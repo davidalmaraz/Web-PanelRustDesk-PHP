@@ -3,6 +3,7 @@
 namespace App\Controllers\Panel;
 
 use App\Controllers\BaseController;
+use App\Libraries\PanelLocale;
 use App\Models\PeerModel;
 use App\Models\UserModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -16,12 +17,14 @@ use Throwable;
 abstract class BasePanelController extends BaseController
 {
     protected ?array $currentUser = null;
+    protected string $locale = 'es';
 
     public function initController(\CodeIgniter\HTTP\RequestInterface $request, ResponseInterface $response, \Psr\Log\LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
 
         helper(['settings', 'url']);
+        $this->locale = PanelLocale::apply($this->request);
     }
 
     /**
@@ -39,6 +42,8 @@ abstract class BasePanelController extends BaseController
             'themeDefault' => (string) panel_setting('theme_default', 'dark'),
             'csrf'         => csrf_hash(),
             'csrfHeader'   => 'X-CSRF-TOKEN',
+            'locale'       => $this->locale,
+            'locales'      => PanelLocale::supported(),
         ];
 
         return view($view, array_merge($shared, $data));
@@ -322,6 +327,7 @@ abstract class BasePanelController extends BaseController
             'audit_retention_days'     => (int) panel_setting('audit_retention_days', 180),
             'sysinfo_version'          => (int) panel_setting('sysinfo_version', 1),
             'theme_default'            => (string) panel_setting('theme_default', 'dark'),
+            'default_language'         => (string) panel_setting('default_language', 'es'),
         ];
     }
 }

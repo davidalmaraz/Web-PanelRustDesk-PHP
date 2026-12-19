@@ -3,6 +3,7 @@
 
 import { url } from './api.js';
 import { toast } from './ui.js';
+import { t } from './i18n.js';
 
 const PAGE_MODULES = ['dashboard', 'devices', 'addressbook', 'groups', 'users', 'audit', 'settings'];
 const THEME_COLORS = { dark: '#0b1220', light: '#f3f6fb' };
@@ -17,7 +18,7 @@ function currentTheme() {
 
 function syncThemeControls() {
   const theme = currentTheme();
-  const nextLabel = theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+  const nextLabel = theme === 'dark' ? t('theme_to_light') : t('theme_to_dark');
   document.querySelectorAll('#theme-toggle').forEach((btn) => {
     btn.setAttribute('aria-label', nextLabel);
     btn.setAttribute('title', nextLabel);
@@ -59,13 +60,37 @@ function initOfflineIndicator() {
   };
   window.addEventListener('online', () => {
     apply();
-    toast('Conexión restablecida', 'success');
+    toast(t('toast_connection_restored'), 'success');
   });
   window.addEventListener('offline', () => {
     apply();
-    toast('Sin conexión a internet', 'warning');
+    toast(t('toast_offline'), 'warning');
   });
   apply();
+}
+
+/* ------------------------------------------------------------------ */
+/* Selector de idioma                                                  */
+/* ------------------------------------------------------------------ */
+
+function initLanguageSelector() {
+  document.querySelectorAll('#lang-select').forEach((select) => {
+    select.addEventListener('change', () => {
+      const lang = select.value;
+      if (!lang) {
+        return;
+      }
+      try {
+        const next = new URL(window.location.href);
+        next.searchParams.set('lang', lang);
+        window.location.assign(next.toString());
+      } catch (error) {
+        const separator = window.location.search ? '&' : '?';
+        const base = `${window.location.pathname}${window.location.search}${separator}lang=${encodeURIComponent(lang)}`;
+        window.location.assign(base);
+      }
+    });
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -244,7 +269,7 @@ function initInstallPrompt() {
     try {
       const choice = await deferredPrompt.userChoice;
       if (choice && choice.outcome === 'accepted') {
-        toast('Instalando RustPanel…', 'success');
+        toast(t('pwa_installing'), 'success');
       }
     } catch (error) {
       // El usuario cerró el diálogo o el navegador lo canceló.
@@ -257,7 +282,7 @@ function initInstallPrompt() {
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     installButton.hidden = true;
-    toast('RustPanel se ha instalado', 'success');
+    toast(t('pwa_installed'), 'success');
   });
 }
 
@@ -298,7 +323,7 @@ function initAuthPages(page) {
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
       btn.setAttribute('aria-pressed', String(show));
-      btn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      btn.setAttribute('aria-label', show ? t('common_hide_password') : t('common_show_password'));
       input.focus();
     });
   });
@@ -309,7 +334,7 @@ function initAuthPages(page) {
     if (password && confirm) {
       const validate = () => {
         if (confirm.value !== password.value) {
-          confirm.setCustomValidity('Las contraseñas no coinciden.');
+          confirm.setCustomValidity(t('setup_password_mismatch'));
         } else {
           confirm.setCustomValidity('');
         }
@@ -332,7 +357,7 @@ function initAuthPages(page) {
     window.setTimeout(() => {
       submit.disabled = true;
       submit.classList.add('is-loading');
-      submit.textContent = page === 'setup' ? 'Creando administrador…' : 'Entrando…';
+      submit.textContent = page === 'setup' ? t('setup_submitting') : t('auth_submitting');
     }, 0);
   });
 }
@@ -342,6 +367,7 @@ function initAuthPages(page) {
 /* ------------------------------------------------------------------ */
 
 async function bootstrap() {
+  initLanguageSelector();
   initThemeToggle();
   initOfflineIndicator();
   initSidebar();
@@ -360,7 +386,7 @@ async function bootstrap() {
       }
     } catch (error) {
       console.error(`[RustPanel] Error al iniciar la página "${page}"`, error);
-      toast('No se pudo inicializar la página. Recarga e inténtalo de nuevo.', 'error');
+      toast(t('err_page_init'), 'error');
     }
     return;
   }

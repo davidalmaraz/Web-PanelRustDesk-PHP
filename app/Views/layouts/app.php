@@ -8,6 +8,8 @@
  * @var string      $siteName
  * @var string      $csrf
  * @var string      $csrfHeader
+ * @var string      $locale
+ * @var array       $locales
  */
 $title = $title ?? 'Panel';
 $active = $active ?? 'dashboard';
@@ -15,13 +17,23 @@ $user = is_array($user ?? null) ? $user : [];
 $siteName = $siteName ?? 'RustPanel';
 $csrf = $csrf ?? '';
 $csrfHeader = $csrfHeader ?? 'X-CSRF-TOKEN';
+$locale = isset($locale) && is_string($locale) && $locale !== '' ? $locale : 'es';
+$locales = isset($locales) && is_array($locales) && $locales ? $locales : [
+    'es' => 'Español',
+    'en' => 'English',
+    'zh' => '简体中文',
+    'ru' => 'Русский',
+    'pt' => 'Português',
+    'fr' => 'Français',
+    'de' => 'Deutsch',
+];
 
 $displayName = trim((string) ($user['display_name'] ?? ''));
 if ($displayName === '') {
     $displayName = trim((string) ($user['username'] ?? ''));
 }
 if ($displayName === '') {
-    $displayName = 'Usuario';
+    $displayName = lang('Panel.common_user');
 }
 $username = (string) ($user['username'] ?? '');
 $email = (string) ($user['email'] ?? '');
@@ -39,24 +51,24 @@ if ($initials === '') {
 }
 
 $navItems = [
-    ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard', 'href' => base_url('panel')],
-    ['key' => 'devices', 'label' => 'Equipos', 'icon' => 'devices', 'href' => base_url('panel/devices')],
-    ['key' => 'addressbook', 'label' => 'Libreta', 'icon' => 'addressbook', 'href' => base_url('panel/addressbook')],
-    ['key' => 'groups', 'label' => 'Grupos', 'icon' => 'groups', 'href' => base_url('panel/groups')],
-    ['key' => 'audit', 'label' => 'Auditoría', 'icon' => 'audit', 'href' => base_url('panel/audit')],
+    ['key' => 'dashboard', 'label' => lang('Panel.nav_dashboard'), 'icon' => 'dashboard', 'href' => base_url('panel')],
+    ['key' => 'devices', 'label' => lang('Panel.nav_devices'), 'icon' => 'devices', 'href' => base_url('panel/devices')],
+    ['key' => 'addressbook', 'label' => lang('Panel.nav_addressbook'), 'icon' => 'addressbook', 'href' => base_url('panel/addressbook')],
+    ['key' => 'groups', 'label' => lang('Panel.nav_groups'), 'icon' => 'groups', 'href' => base_url('panel/groups')],
+    ['key' => 'audit', 'label' => lang('Panel.nav_audit'), 'icon' => 'audit', 'href' => base_url('panel/audit')],
 ];
 if ($isAdmin) {
-    $navItems[] = ['key' => 'users', 'label' => 'Usuarios', 'icon' => 'users', 'href' => base_url('panel/users')];
-    $navItems[] = ['key' => 'settings', 'label' => 'Ajustes', 'icon' => 'settings', 'href' => base_url('panel/settings')];
+    $navItems[] = ['key' => 'users', 'label' => lang('Panel.nav_users'), 'icon' => 'users', 'href' => base_url('panel/users')];
+    $navItems[] = ['key' => 'settings', 'label' => lang('Panel.nav_settings'), 'icon' => 'settings', 'href' => base_url('panel/settings')];
 }
 ?>
 <!doctype html>
-<html lang="es" data-base="<?= esc(base_url(), 'attr') ?>" data-theme-default="<?= esc($themeDefault ?? 'dark', 'attr') ?>">
+<html lang="<?= esc($locale, 'attr') ?>" data-base="<?= esc(base_url(), 'attr') ?>" data-theme-default="<?= esc($themeDefault ?? 'dark', 'attr') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title><?= esc($title) ?> · <?= esc($siteName) ?></title>
-    <meta name="description" content="Panel de administración para RustDesk">
+    <meta name="description" content="<?= esc(lang('Panel.meta_description'), 'attr') ?>">
     <meta name="csrf-token" content="<?= esc($csrf, 'attr') ?>">
     <meta name="csrf-header" content="<?= esc($csrfHeader, 'attr') ?>">
     <meta name="theme-color" content="#0b1220">
@@ -66,6 +78,7 @@ if ($isAdmin) {
     <link rel="apple-touch-icon" href="<?= esc(base_url('assets/icons/icon-192.png'), 'attr') ?>">
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/app.css'), 'attr') ?>?v=<?= esc((string) (@filemtime(FCPATH . 'assets/css/app.css') ?: '1'), 'attr') ?>">
     <script src="<?= esc(base_url('assets/js/theme.js'), 'attr') ?>?v=<?= esc((string) (@filemtime(FCPATH . 'assets/js/theme.js') ?: '1'), 'attr') ?>"></script>
+    <script src="<?= esc(base_url('i18n/' . $locale . '.js'), 'attr') ?>"></script>
     <script type="module" src="<?= esc(base_url('assets/js/app.js'), 'attr') ?>?v=<?= esc((string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1'), 'attr') ?>"></script>
 </head>
 <body data-page="<?= esc($active, 'attr') ?>" data-user-id="<?= (int) ($user['id'] ?? 0) ?>" data-is-admin="<?= $isAdmin ? '1' : '0' ?>">
@@ -112,24 +125,24 @@ if ($isAdmin) {
 
 <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>
     <svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
-    <span>Sin conexión: estás viendo la interfaz en modo offline. Algunos datos pueden no estar actualizados.</span>
+    <span><?= esc(lang('Panel.offline_banner')) ?></span>
 </div>
 
-<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<a class="skip-link" href="#main-content"><?= esc(lang('Panel.skip_to_content')) ?></a>
 
-<aside class="sidebar" id="sidebar" aria-label="Navegación principal">
-    <a class="brand" href="<?= esc(base_url('panel'), 'attr') ?>" aria-label="<?= esc($siteName, 'attr') ?> — Ir al dashboard">
+<aside class="sidebar" id="sidebar" aria-label="<?= esc(lang('Panel.nav_main_aria'), 'attr') ?>">
+    <a class="brand" href="<?= esc(base_url('panel'), 'attr') ?>" aria-label="<?= esc(lang('Panel.brand_home_aria', ['site' => $siteName]), 'attr') ?>">
         <span class="brand-logo" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="32" height="32" focusable="false"><rect width="32" height="32" rx="8" fill="#3b82f6"/><path d="M10 23V9h7a4 4 0 0 1 0 8h-7m7 0 4 6" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         <span class="brand-text">
             <strong><?= esc($siteName) ?></strong>
-            <small>Panel RustDesk</small>
+            <small><?= esc(lang('Panel.brand_tagline')) ?></small>
         </span>
     </a>
 
-    <nav class="sidebar-nav" aria-label="Secciones del panel">
-        <p class="nav-section-label">Gestión</p>
+    <nav class="sidebar-nav" aria-label="<?= esc(lang('Panel.nav_sections_aria'), 'attr') ?>">
+        <p class="nav-section-label"><?= esc(lang('Panel.nav_section_management')) ?></p>
         <ul class="nav-list">
             <?php foreach ($navItems as $item): ?>
                 <?php $isActive = $active === $item['key']; ?>
@@ -148,7 +161,7 @@ if ($isAdmin) {
             <span class="avatar avatar-sm" aria-hidden="true"><?= esc($initials) ?></span>
             <div class="sidebar-user-info">
                 <span class="sidebar-user-name"><?= esc($displayName) ?></span>
-                <span class="sidebar-user-role"><?= $isAdmin ? 'Administrador' : 'Usuario' ?></span>
+                <span class="sidebar-user-role"><?= $isAdmin ? esc(lang('Panel.role_admin')) : esc(lang('Panel.role_user')) ?></span>
             </div>
         </div>
     </div>
@@ -158,24 +171,30 @@ if ($isAdmin) {
 
 <div class="app-shell">
     <header class="topbar" role="banner">
-        <button type="button" class="icon-btn topbar-menu-btn" id="sidebar-toggle" aria-label="Abrir menú de navegación" aria-controls="sidebar" aria-expanded="false">
+        <button type="button" class="icon-btn topbar-menu-btn" id="sidebar-toggle" aria-label="<?= esc(lang('Panel.menu_open_aria'), 'attr') ?>" aria-controls="sidebar" aria-expanded="false">
             <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
         </button>
 
         <form class="global-search" id="global-search-form" role="search" method="get" action="<?= esc(base_url('panel/devices'), 'attr') ?>">
             <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-            <label class="sr-only" for="global-search-input">Buscar equipos</label>
-            <input type="search" name="q" id="global-search-input" placeholder="Buscar equipos por alias, ID o hostname…" autocomplete="off">
+            <label class="sr-only" for="global-search-input"><?= esc(lang('Panel.common_search_devices')) ?></label>
+            <input type="search" name="q" id="global-search-input" placeholder="<?= esc(lang('Panel.search_global_placeholder'), 'attr') ?>" autocomplete="off">
             <kbd class="global-search-kbd" aria-hidden="true">/</kbd>
         </form>
 
         <div class="topbar-actions">
             <button type="button" class="btn btn-secondary btn-sm install-btn" id="install-btn" hidden>
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-install"></use></svg>
-                <span>Instalar app</span>
+                <span><?= esc(lang('Panel.pwa_install')) ?></span>
             </button>
 
-            <button type="button" class="icon-btn" id="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">
+            <select class="select lang-select" id="lang-select" aria-label="<?= esc(lang('Panel.lang_select'), 'attr') ?>">
+                <?php foreach ($locales as $code => $name): ?>
+                    <option value="<?= esc((string) $code, 'attr') ?>"<?= (string) $code === $locale ? ' selected' : '' ?>><?= esc((string) $name) ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <button type="button" class="icon-btn" id="theme-toggle" aria-label="<?= esc(lang('Panel.theme_toggle'), 'attr') ?>" title="<?= esc(lang('Panel.theme_toggle'), 'attr') ?>">
                 <svg class="icon icon-when-dark" aria-hidden="true"><use href="#i-sun"></use></svg>
                 <svg class="icon icon-when-light" aria-hidden="true"><use href="#i-moon"></use></svg>
             </button>
@@ -186,7 +205,7 @@ if ($isAdmin) {
                     <span class="user-menu-name"><?= esc($displayName) ?></span>
                     <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
                 </button>
-                <div class="user-menu card" id="user-menu" role="menu" aria-label="Cuenta de usuario" hidden>
+                <div class="user-menu card" id="user-menu" role="menu" aria-label="<?= esc(lang('Panel.user_menu_aria'), 'attr') ?>" hidden>
                     <div class="user-menu-head">
                         <span class="avatar avatar-lg" aria-hidden="true"><?= esc($initials) ?></span>
                         <div class="user-menu-id">
@@ -199,17 +218,17 @@ if ($isAdmin) {
                     </div>
                     <p class="user-menu-role">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-<?= $isAdmin ? 'shield' : 'user' ?>"></use></svg>
-                        <?= $isAdmin ? 'Administrador' : 'Usuario' ?>
+                        <?= $isAdmin ? esc(lang('Panel.role_admin')) : esc(lang('Panel.role_user')) ?>
                     </p>
                     <?php if ($isAdmin): ?>
                         <a class="menu-item" role="menuitem" href="<?= esc(base_url('panel/settings'), 'attr') ?>">
                             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"></use></svg>
-                            <span>Ajustes</span>
+                            <span><?= esc(lang('Panel.nav_settings')) ?></span>
                         </a>
                     <?php endif; ?>
                     <a class="menu-item menu-item-danger" role="menuitem" href="<?= esc(base_url('logout'), 'attr') ?>">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-logout"></use></svg>
-                        <span>Cerrar sesión</span>
+                        <span><?= esc(lang('Panel.common_logout')) ?></span>
                     </a>
                 </div>
             </div>

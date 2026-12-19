@@ -15,7 +15,7 @@ class CurrentUser extends BaseApiController
             $user = $this->apiAuth->authenticate();
 
             if ($user === null) {
-                return $this->failApi('Token inválido o expirado', 401);
+                return $this->failApi(lang('Messages.api_invalid_token'), 401);
             }
 
             return $this->json($this->userPayload($user));

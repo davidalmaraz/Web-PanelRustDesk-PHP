@@ -10,7 +10,7 @@ class Groups extends BasePanelController
     public function index()
     {
         return $this->render('panel/groups', [
-            'title'  => 'Grupos',
+            'title'  => lang('Messages.title_groups'),
             'active' => 'groups',
         ]);
     }

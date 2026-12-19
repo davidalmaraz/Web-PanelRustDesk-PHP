@@ -9,8 +9,8 @@ Repositorio: [`davidalmaraz/Web-PanelRustDesk-PHP`](https://github.com/davidalma
 </p>
 
 Enlaces útiles: [web del proyecto](https://davidalmaraz.github.io/Web-PanelRustDesk-PHP/) ·
-[vídeo demostrativo (38 s)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.0.1/rustpanel-demo.mp4) ·
-[release v1.0.1](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.0.1) ·
+[vídeo demostrativo (42 s)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.0/rustpanel-demo.mp4) ·
+[release v1.1.0](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.1.0) ·
 [pruebas realizadas](docs/PRUEBAS.md) · [especificación técnica](docs/ESPECIFICACION.md)
 
 ## De qué va esto
@@ -69,8 +69,36 @@ Está hecho para funcionar en un cPanel normal de esos de 5–10 € al mes:
   la contraseña se revocan los tokens de API de ese usuario.
 - **Auditoría** de conexiones y acciones, con buscador, paginación y retención configurable.
 - **Ajustes**: nombre del sitio, URL pública de la API, umbral de online, días de retención,
-  versión de sysinfo y tema por defecto.
+  versión de sysinfo, tema y **idioma por defecto**.
 - **PWA**: manifest, service worker, página offline, instalable en escritorio/móvil, tema oscuro y claro.
+- **Multiidioma**: español por defecto y English, 简体中文, Русский, Português, Français y Deutsch.
+  Selector en la barra superior y en el login; el idioma por defecto se configura en Ajustes.
+
+## Idiomas
+
+La interfaz usa las claves de idioma de CodeIgniter 4 (`app/Language/{locale}/Panel.php`,
+`Messages.php` y `Validation.php`). Idiomas incluidos:
+
+| Código | Idioma | Por defecto |
+|---|---|---|
+| `es` | Español | Sí |
+| `en` | English | |
+| `zh` | 简体中文 (chino simplificado) | |
+| `ru` | Русский | |
+| `pt` | Português | |
+| `fr` | Français | |
+| `de` | Deutsch | |
+
+- Se cambia desde el selector de la barra superior o de la pantalla de login; también con `?lang=en`
+  en cualquier URL (queda guardado en sesión y en una cookie durante un año).
+- En **Ajustes → Idioma por defecto** el administrador elige qué idioma reciben los visitantes nuevos
+  (`default_language`, por defecto `es`). Quien ya eligió uno mantiene el suyo.
+- Se traducen también fechas y números (`Intl`), los errores del panel, los mensajes de la API según
+  `Accept-Language` y los mensajes de validación de CodeIgniter.
+- Para añadir un idioma: copia `app/Language/es/{Panel,Messages,Validation}.php` a una carpeta nueva,
+  traduce los valores manteniendo claves y placeholders `{...}`, y añade el código a
+  `Config\App::$supportedLocales` y a `PanelLocale::supported()`. Más detalle en
+  [`docs/I18N.md`](docs/I18N.md).
 
 ## Capturas
 
@@ -96,11 +124,19 @@ Tomadas de una instalación de prueba con datos de ejemplo (las tienes todas en 
 |---|---|
 | ![Tema claro](docs/assets/screenshots/dashboard-light.png) | ![Móvil](docs/assets/screenshots/mobile-menu.png) |
 
+| Dashboard en inglés | Dashboard en chino |
+|---|---|
+| ![English](docs/assets/screenshots/dashboard-en.png) | ![中文](docs/assets/screenshots/dashboard-zh.png) |
+
+| Dashboard en ruso | Selector de idioma en el login |
+|---|---|
+| ![Русский](docs/assets/screenshots/dashboard-ru.png) | ![Login](docs/assets/screenshots/login.png) |
+
 ## Vídeo
 
-Grabado a partir de capturas reales de la aplicación (38 s, 1280×720, sin audio):
+Grabado a partir de capturas reales de la aplicación (42 s, 1280×720, sin audio):
 
-[![Ver el vídeo](docs/assets/video/poster.jpg)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.0.1/rustpanel-demo.mp4)
+[![Ver el vídeo](docs/assets/video/poster.jpg)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.0/rustpanel-demo.mp4)
 
 También está en el repo: [`docs/assets/video/rustpanel-demo.mp4`](docs/assets/video/rustpanel-demo.mp4).
 
@@ -221,18 +257,21 @@ Todo lo que está aquí se probó antes de publicar. El entorno exacto y la list
 
 | Qué | Dónde / con qué | Resultado |
 |---|---|---|
-| Sintaxis PHP | 111 archivos, `php -l`, PHP 8.5.13 | 0 errores |
-| Sintaxis JS | 12 archivos, `node --check`, Node 26.3.0 | 0 errores |
+| Sintaxis PHP | 135 archivos, `php -l`, PHP 8.5.13 | 0 errores |
+| Sintaxis JS | 13 archivos, `node --check`, Node 26.3.0 | 0 errores |
 | Protocolo RustDesk | `curl` contra el servidor, cliente RustDesk 1.5.5+73 | login, sysinfo, heartbeat, libreta legacy/nueva, tags, grupos, auditoría y logout responden según el contrato |
 | Panel en navegador | Chromium 1255 headless (Playwright/CDP), 1440×900 y 390×844 | login, dashboard, equipos, baúl (crear/revelar/borrar), libreta, grupos (crear/asignar/compartir/eliminar), usuarios, auditoría, ajustes, tema y PWA sin errores propios |
 | Seguridad | pruebas HTTP dirigidas | 6.º login fallido con mayúsculas → 429; usuario B no ve credenciales de A (404 al revelar); logout sin bearer no revoca; cambio de contraseña deja token viejo en 401; 403 en grupo ajeno; 409 en nombre duplicado; throttle 60/min por UUID y 429 al rotar UUIDs |
-| Base de datos | MariaDB 11.8.10 | `database.sql` importado en base vacía + dos migraciones aplicadas sobre base existente |
+| Multiidioma | 7 idiomas × (472 claves de interfaz + 80 mensajes + 55 de validación) | paridad exacta de claves y placeholders; login, panel, `/i18n/*.js` y errores de API comprobados en los 7; `?lang=` y `default_language` probados |
+| Base de datos | MariaDB 11.8.10 | `database.sql` importado en base vacía + tres migraciones aplicadas sobre base existente |
 | Despliegue real | nginx + PHP de EnvKit detrás de Cloudflare, `.env` en production con CSP | login, panel y API funcionando en un dominio de pruebas (no incluido en el repo) |
 
 **Lo que no se probó** (para que no te lleves sorpresas): un cPanel Apache real (el `.htaccess` está
 incluido pero no lo he ejecutado en un hosting de pago), Firefox/Safari, clientes RustDesk anteriores
 a 1.5.5 en vivo (la compatibilidad 1.2–1.3 está contrastada leyendo el código del cliente y el
 servidor de referencia, no conectando un cliente viejo), ni pruebas de carga con muchos equipos.
+Las traducciones se validaron por paridad de claves, placeholders y prueba funcional de las 7 lenguas,
+pero no las ha revisado un hablante nativo de cada idioma; las capturas solo muestran es, en, zh y ru.
 
 ## Estructura
 

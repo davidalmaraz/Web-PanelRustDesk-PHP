@@ -1,5 +1,6 @@
 <?php
 
+use App\Libraries\PanelLocale;
 use CodeIgniter\Router\RouteCollection;
 
 /**
@@ -19,6 +20,9 @@ $routes->post('login', 'Panel\Auth::login', ['filter' => 'csrf']);
 $routes->get('logout', 'Panel\Auth::logout');
 $routes->get('setup', 'Panel\Setup::index');
 $routes->post('setup', 'Panel\Setup::store', ['filter' => 'csrf']);
+
+// Puente JS de traducciones del panel (público)
+$routes->get('i18n/(:segment).js', 'Panel\I18n::script/$1');
 
 // API compatible con clientes RustDesk (sin CSRF, con CORS)
 $routes->group('api', ['filter' => 'apicors'], static function (RouteCollection $routes): void {
@@ -123,14 +127,15 @@ $routes->set404Override(static function (string $message = ''): string {
     $request  = service('request');
     $response = service('response');
     $path     = ltrim($request->getPath(), '/');
+    $locale   = PanelLocale::apply($request);
 
     if (str_starts_with($path, 'api/')) {
         $response->setContentType('application/json');
 
-        return json_encode(['error' => 'Recurso no encontrado'], JSON_UNESCAPED_UNICODE);
+        return json_encode(['error' => lang('Messages.api_not_found')], JSON_UNESCAPED_UNICODE);
     }
 
     $response->setContentType('text/html');
 
-    return view('errors/html/error_404');
+    return view('errors/html/error_404', ['locale' => $locale]);
 });

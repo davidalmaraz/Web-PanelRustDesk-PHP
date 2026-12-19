@@ -1,7 +1,7 @@
 # Pruebas realizadas
 
 Registro de lo que se probó antes de publicar la v1.0.1, con qué entorno y qué quedó fuera.
-Las pruebas se hicieron entre el 16 y el 19 de diciembre de 2026.
+Las pruebas se hicieron entre el 16 y el 19 de diciembre de 2026 (la sección 7, de multiidioma, se añadió con la v1.1.0 el 19 de diciembre).
 
 ## Entorno de pruebas
 
@@ -21,11 +21,11 @@ Las pruebas se hicieron entre el 16 y el 19 de diciembre de 2026.
 
 | Prueba | Resultado |
 |---|---|
-| `php -l` sobre los 111 archivos `.php` de `app/` y `public/` | 0 errores |
-| `node --check` sobre los 12 `.js` de `public/` (incluido `sw.js`) | 0 errores |
+| `php -l` sobre los 135 archivos `.php` de `app/` y `public/` | 0 errores |
+| `node --check` sobre los 13 `.js` de `public/` (incluido `sw.js` e `i18n.js`) | 0 errores |
 | `php spark routes` | Todas las rutas cargan; 14 rutas relacionadas con grupos |
 | `php spark migrate` | Migraciones `CreateCoreTables`, `AddCredentialOwner` y `CreateDeviceGroups` aplicadas |
-| `database.sql` importado en base vacía | 14 tablas creadas, `INSERT` de ajustes correcto |
+| `database.sql` importado en base vacía | 14 tablas creadas, `INSERT` de ajustes correcto (incluye `default_language=es`) |
 | `database.sql` importado tras cambios de grupos | `device_groups`, `device_group_peers`, `device_group_shares` con sus índices únicos |
 
 ## 2. API de RustDesk (HTTP real con `curl` / PowerShell)
@@ -124,3 +124,24 @@ y del servidor de referencia (`lantongxue/rustdesk-api-server`) para ajustar for
   contra el código y el servidor de referencia, no con un binario antiguo.
 - Carga con decenas de clientes simultáneos o equipos con miles de peers.
 - Envío de correo, notificaciones o integraciones externas (no existen en el proyecto).
+
+## 7. Multiidioma (v1.1.0)
+
+Idiomas incluidos: `es` (por defecto), `en`, `zh` (chino simplificado), `ru`, `pt`, `fr`, `de`.
+
+| Prueba | Resultado |
+|---|---|
+| Archivos de idioma por locale: `Panel.php` (472 claves), `Messages.php` (80) y `Validation.php` (55) | 7/7 locales con las mismas claves que `es` (o que el `Validation.php` de CI4); 0 faltan, 0 sobran |
+| Placeholders `{...}` / `{0}` y etiquetas HTML por clave frente a `es` | 0 diferencias en Panel, Messages y Validation en los 6 idiomas traducidos |
+| `php -l` de los 21 archivos de idioma + `PanelLocale` + controlador `I18n` | 0 errores |
+| `GET /i18n/{locale}.js` para los 7 idiomas | 200 `application/javascript; charset=utf-8`, `window.RP_I18N = {...}`; locale inexistente (`xx`) cae a `es` |
+| `GET /login?lang=xx` en los 7 idiomas | `<html lang>` correcto, título traducido, `<option selected>` del selector, sin claves `Panel.*` sin resolver |
+| Login real + `GET /panel` en los 7 idiomas | Navegación traducida (p. ej. Equipos/Devices/设备/Устройства/Dispositivos/Appareils/Geräte), `panel/api/stats` 200 |
+| `POST /api/currentUser` sin token con `Accept-Language` en los 7 idiomas | Mensaje de error traducido en los 7 |
+| `?lang=en` guarda cookie `rp_locale=en` y sesión; sesión nueva sin cookies | Vuelve a `es` (idioma por defecto) |
+| `GET /panel/api/settings` | Incluye `default_language` = `es` |
+| `PUT /panel/api/settings {"default_language":"en"}` y nueva sesión | `/login` sale en inglés; al restaurar `es`, vuelve a español |
+| Selector de idioma | Presente en topbar del panel y en login/setup; cambia la URL con `?lang=` y recarga |
+| Capturas de la interfaz | Regeneradas en `es`; añadidas `dashboard-en.png`, `dashboard-zh.png`, `dashboard-ru.png` |
+
+Notas: los mensajes de validación de CodeIgniter se tradujeron creando `Validation.php` en `es`, `pt`, `de`, `fr`, `ru` y `zh` (el framework solo trae `en`). La API RustDesk mantiene el formato de respuesta; solo cambian los textos de error según `Accept-Language` (si no llega cabecera, usa `default_language` o `es`). No se probó la interfaz visualmente en los 7 idiomas (solo capturas en es, en, zh y ru) ni las traducciones pasaron revisión de un hablante nativo.

@@ -10,7 +10,7 @@ class Audit extends BasePanelController
     public function index()
     {
         return $this->render('panel/audit', [
-            'title'  => 'Auditoría',
+            'title'  => lang('Messages.title_audit'),
             'active' => 'audit',
         ]);
     }
