@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RustPanel — Panel web y API para RustDesk en hosting compartido</title>
+<meta name="description" content="RustPanel (Web-PanelRustDesk-PHP): panel y API para RustDesk en CodeIgniter 4 y MySQL. Libreta sincronizada, equipos, baúl cifrado, grupos, auditoría y PWA. Pensado para hosting compartido.">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:title" content="RustPanel — Web PanelRustDesk PHP">
+<meta property="og:description" content="Panel y API para RustDesk en CodeIgniter 4 + MySQL, para hosting compartido. Sin VPS, sin relay propio.">
+<meta property="og:image" content="assets/screenshots/dashboard.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<style>
+:root{
+  --bg:#090f1c; --bg2:#0d1628; --surface:#111b30; --surface2:#15213a;
+  --border:rgba(148,180,230,.14); --border2:rgba(148,180,230,.24);
+  --text:#e8eefb; --muted:#9db0cd; --muted2:#7890b3;
+  --accent:#3b82f6; --accent2:#60a5fa; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  --radius:16px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+code,pre{font-family:var(--mono)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px}
+p{margin:0 0 1em}
+.wrap{width:min(1140px,92vw);margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(9,15,28,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-in{display:flex;align-items:center;gap:22px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.brand svg{width:32px;height:32px;border-radius:9px}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted2);letter-spacing:0}
+.nav-links{display:flex;gap:20px;margin-left:auto;align-items:center}
+.nav-links a{color:var(--muted);font-size:14.5px}
+.nav-links a:hover{color:var(--text);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14.5px;border:1px solid var(--border2);color:var(--text);background:var(--surface);transition:.15s;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#2f74e6;border-color:#2f74e6}
+.btn-sm{padding:8px 14px;font-size:13.5px}
+.nav-toggle{display:none;background:none;border:1px solid var(--border2);border-radius:9px;color:var(--text);padding:7px 10px;cursor:pointer}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding:72px 0 56px;background:
+  radial-gradient(700px 420px at 85% -10%,rgba(59,130,246,.22),transparent 70%),
+  radial-gradient(600px 380px at -5% 110%,rgba(139,92,246,.16),transparent 70%),var(--bg)}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--accent2);background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);padding:5px 12px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:clamp(38px,5.4vw,62px);margin-bottom:14px}
+.hero h1 span{color:var(--accent2)}
+.lead{font-size:18px;color:var(--muted);max-width:560px;margin-bottom:26px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.hero-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--muted2)}
+.hero-meta b{display:block;color:var(--text);font-size:15px;font-weight:650}
+.shot-frame{position:relative;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);padding:8px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.shot-frame img{border-radius:11px;width:100%}
+.shot-frame::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(96,165,250,.55),transparent 45%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+/* Sections */
+section{padding:74px 0}
+section.alt{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.sec-head{max-width:720px;margin-bottom:36px}
+.sec-head p{color:var(--muted);font-size:17px;margin:0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.card h3{margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px;margin:0}
+.card .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.28);margin-bottom:14px}
+.card .ico svg{width:20px;height:20px;stroke:var(--accent2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Gallery */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gitem{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:zoom-in;transition:.15s}
+.gitem:hover{border-color:var(--border2);transform:translateY(-2px)}
+.gitem img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.gitem figcaption{padding:11px 14px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--border)}
+.gitem.wide{grid-column:span 2}
+.gitem.wide img{aspect-ratio:16/9}
+
+/* Video */
+.video-box{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border2);background:#000;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.video-box video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+
+/* Lists, callouts */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{position:relative;padding-left:28px;margin-bottom:10px;color:var(--muted)}
+.checks li b{color:var(--text);font-weight:600}
+.checks li::before{content:"";position:absolute;left:2px;top:8px;width:12px;height:7px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
+.limits{list-style:none;padding:0;margin:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.limits li{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:170px 1fr;gap:14px;font-size:14.5px}
+.limits li:last-child{border-bottom:0}
+.limits strong{color:var(--amber);font-weight:600}
+.limits span{color:var(--muted)}
+.callout{border-left:3px solid var(--accent);background:rgba(59,130,246,.08);padding:14px 18px;border-radius:0 12px 12px 0;color:var(--muted);font-size:14.5px}
+.callout strong{color:var(--text)}
+
+/* Diagram */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin-top:26px}
+.node{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center}
+.node b{display:block;margin-bottom:4px}
+.node span{font-size:13px;color:var(--muted)}
+.arrow{color:var(--accent2);font-size:22px;text-align:center}
+.flow-note{margin-top:16px;font-size:13.5px;color:var(--muted2);text-align:center}
+
+/* Steps / code */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.step h3{display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+pre{background:#070c17;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.6;color:#cfe0f8;margin:10px 0 0}
+pre .c{color:#6f86a8}
+pre .k{color:#7dd3fc}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted2);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td{color:var(--muted)}
+td b{color:var(--text)}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.table-wrap tr:last-child td{border-bottom:0}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:34px 0;background:var(--bg2);color:var(--muted2);font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot a{color:var(--muted)}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap}
+
+/* Lightbox */
+.lb{position:fixed;inset:0;background:rgba(4,8,16,.92);display:none;align-items:center;justify-content:center;padding:24px;z-index:100}
+.lb.open{display:flex}
+.lb img{max-width:96vw;max-height:90vh;border-radius:12px;border:1px solid var(--border2)}
+.lb button{position:absolute;top:18px;right:22px;background:var(--surface);border:1px solid var(--border2);color:var(--text);font-size:22px;width:40px;height:40px;border-radius:10px;cursor:pointer}
+
+@media (max-width:960px){
+  .hero-grid,.cols,.steps{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:1fr 1fr}
+  .gitem.wide{grid-column:span 1}
+  .flow{grid-template-columns:1fr;gap:8px}
+  .arrow{transform:rotate(90deg)}
+  .nav-toggle{display:block;margin-left:auto}
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);flex-direction:column;align-items:flex-start;padding:14px 4vw 18px;gap:12px}
+  .nav-links.open{display:flex}
+}
+@media (max-width:600px){
+  .cards,.gallery{grid-template-columns:1fr}
+  .limits li{grid-template-columns:1fr;gap:4px}
+  section{padding:54px 0}
+  .hero{padding:44px 0 40px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3b82f6"/><path d="M10 23V9h7a4 4 0 0 1 0 8h-7m7 0 4 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>RustPanel<small>Web-PanelRustDesk-PHP</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Principal">
+      <a href="#caracteristicas">Características</a>
+      <a href="#capturas">Capturas</a>
+      <a href="#video">Vídeo</a>
+      <a href="#limites">Límites</a>
+      <a href="#instalacion">Instalación</a>
+      <a href="#pruebas">Pruebas</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">v1.0.1 · Open Source · MIT</span>
+        <h1>Tu panel de <span>RustDesk</span>, en un hosting compartido</h1>
+        <p class="lead">RustPanel guarda tus equipos en tu MySQL, sincroniza la libreta y las etiquetas entre tus PCs, te dice quién está encendido y guarda contraseñas cifradas. Sin VPS y sin montar un relay propio.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP" rel="noopener">Ver en GitHub</a>
+          <a class="btn" href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.0.1/rustpanel-demo.mp4" rel="noopener">Ver vídeo (38 s)</a>
+          <a class="btn" href="#instalacion">Cómo instalarlo</a>
+        </div>
+        <div class="hero-meta">
+          <div><b>CodeIgniter 4.7</b>PHP 8.2+ · MySQL</div>
+          <div><b>RustDesk 1.2 → 1.5.5</b>libreta legacy y nueva</div>
+          <div><b>PWA</b>instalable en escritorio y móvil</div>
+        </div>
+      </div>
+      <div class="shot-frame">
+        <img src="assets/screenshots/dashboard.png" alt="Panel de RustPanel: dashboard con equipos, estado online y actividad" width="1440" height="900">
+      </div>
+    </div>
+  </section>
+
+  <section id="caracteristicas">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Qué hace</p>
+        <h2>Lo justo para dejar de copiar IDs a mano</h2>
+        <p>RustPanel solo cubre la administración. El túnel de las sesiones sigue yendo por los nodos públicos de RustDesk, que es lo que permite usarlo en un hosting barato.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Libreta sincronizada</h3><p>Direcciones y etiquetas se descargan en cada cliente al iniciar sesión. Funciona con el protocolo antiguo y con el nuevo de RustDesk 1.4/1.5.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Catálogo de equipos</h3><p>Alias, cliente, notas, SO, CPU, RAM, versión, IP y último latido. Todo sale del <code>sysinfo</code> que manda el propio cliente, sin inventarse nada.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h3>Estado online</h3><p>El cliente manda un heartbeat cada ~30 s con conexión activa. El panel lo marca en verde si el último latido cae dentro del umbral (240 s por defecto, configurable).</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Baúl cifrado</h3><p>Contraseñas por equipo cifradas con la clave de la app. Se revelan bajo sesión y nunca aparecen en los listados. Cada secreto es de quien lo creó.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="9" rx="2"/><rect x="9" y="12" width="12" height="9" rx="2"/></svg></div><h3>Grupos</h3><p>Agrupa peers de tu libreta por cliente o sede y compártelos con otros usuarios del panel. El cliente los muestra en su pestaña Grupos.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div><h3>Auditoría y usuarios</h3><p>Conexiones y acciones con buscador y paginación. Usuarios con rol, bloqueo por intentos fallidos, revocación de sesiones de clientes y tokens que caducan.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="capturas">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Capturas</p>
+        <h2>Así se ve el panel</h2>
+        <p>Las capturas son de una instalación de prueba con datos de ejemplo. Pulsa una para ampliarla.</p>
+      </div>
+      <div class="gallery" id="gallery">
+        <figure class="gitem wide"><img src="assets/screenshots/dashboard.png" alt="Dashboard" loading="lazy"><figcaption>Dashboard: resumen de equipos, actividad y guía de conexión</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/devices.png" alt="Equipos" loading="lazy"><figcaption>Equipos: buscador, filtros online/offline y catálogo</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/device-vault.png" alt="Baúl de credenciales" loading="lazy"><figcaption>Baúl cifrado dentro de la ficha del equipo</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/addressbook.png" alt="Libreta" loading="lazy"><figcaption>Libreta y etiquetas sincronizadas</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/groups.png" alt="Grupos" loading="lazy"><figcaption>Grupos de dispositivos</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/group-share.png" alt="Compartir grupo" loading="lazy"><figcaption>Compartir un grupo con permisos</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/audit.png" alt="Auditoría" loading="lazy"><figcaption>Auditoría de conexiones</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/settings.png" alt="Ajustes" loading="lazy"><figcaption>Ajustes del panel</figcaption></figure>
+        <figure class="gitem"><img src="assets/screenshots/dashboard-light.png" alt="Tema claro" loading="lazy"><figcaption>Tema claro</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="video">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Vídeo</p>
+        <h2>Recorrido en 38 segundos</h2>
+        <p>Hecho con capturas reales de la aplicación, sin edición de humo. Se ve el dashboard, el baúl, la libreta, los grupos y la vista móvil.</p>
+      </div>
+      <div class="video-box">
+        <video controls preload="none" poster="assets/video/poster.jpg" playsinline>
+          <source src="assets/video/rustpanel-demo.mp4" type="video/mp4">
+          Tu navegador no reproduce MP4. <a href="assets/video/rustpanel-demo.mp4">Descarga el vídeo</a>.
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="limites">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Antes de instalarlo</p>
+        <h2>Está pensado para hosting compartido, y eso tiene límites</h2>
+        <p>No quiero que te lleves una sorpresa: esto es lo que RustPanel no hace y por qué.</p>
+      </div>
+      <ul class="limits">
+        <li><strong>No es un relay</strong><span>El túnel va por los nodos públicos de RustDesk. La velocidad depende de ellos; el panel no toca el vídeo ni puede mejorarla.</span></li>
+        <li><strong>Estado online aproximado</strong><span>No hay hbbs ni socket escuchando. Se usa el heartbeat HTTP del cliente y un umbral (240 s por defecto). Si una PC se apaga de golpe, tarda hasta ese umbral en salir como desconectada.</span></li>
+        <li><strong>Permisos de grupos informativos</strong><span>Los grupos se comparten con permiso de lectura, lectura/escritura o control total, pero al no ser relay no se puede impedir técnicamente una sesión. Para permisos reales hace falta RustDesk Server Pro.</span></li>
+        <li><strong>Sin libretas compartidas de Pro</strong><span>Solo hay libreta personal sincronizada y la pestaña Grupos del cliente. Estrategias, grabación y grupos de usuarios de Pro no están.</span></li>
+        <li><strong>Sin tiempo real ni demonios</strong><span>Todo es PHP de petición y respuesta. El único cron recomendado es la limpieza de auditoría (<code>panel:prune</code>).</span></li>
+        <li><strong>PWA con offline parcial</strong><span>El service worker cachea la interfaz, pero los datos siempre se piden al servidor.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="como-funciona">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Cómo funciona</p>
+        <h2>Tres piezas, ninguna en tu servidor</h2>
+      </div>
+      <div class="flow" aria-label="Diagrama de funcionamiento">
+        <div class="node"><b>Cliente RustDesk</b><span>PCs y portátiles<br>Servidor API = tu dominio</span></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>RustPanel (PHP + MySQL)</b><span>Login, libreta, heartbeat,<br>grupos, auditoría y baúl</span></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Nodos públicos RustDesk</b><span>Se siguen usando para<br>el túnel de la sesión</span></div>
+      </div>
+      <p class="flow-note">En el cliente solo cambia el campo <strong>Servidor API</strong>. Servidor de IDs, Relay y Key se dejan vacíos.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="instalacion">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Instalación</p>
+        <h2>De cero a funcionando en unos minutos</h2>
+        <p>Necesitas PHP 8.2 o superior con <code>intl</code>, <code>mbstring</code>, <code>mysqli</code>, <code>openssl</code> y <code>curl</code>, MySQL/MariaDB y Composer.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3><span class="num">1</span> En local</h3>
+<pre><span class="c"># clonar e instalar dependencias</span>
+git clone https://github.com/davidalmaraz/Web-PanelRustDesk-PHP.git
+cd Web-PanelRustDesk-PHP
+composer install
+cp .env.example .env   <span class="c"># Windows: copy</span>
+
+<span class="c"># editar .env (BD, URL y clave) y después</span>
+php spark key:generate
+php spark migrate
+php spark serve --port 8080</pre>
+          <p class="small muted" style="margin-top:12px">Abre <code>http://localhost:8080/setup</code> y crea el administrador. También puedes usar <code>php spark panel:admin admin "ClaveLarga123"</code>.</p>
+        </div>
+        <div class="step">
+          <h3><span class="num">2</span> En cPanel</h3>
+<pre><span class="c"># 1. subir el proyecto (con vendor/ o composer install --no-dev)</span>
+<span class="c"># 2. DocumentRoot -> public/  (o usar el .htaccess de la raíz)</span>
+<span class="c"># 3. crear BD y usuario MySQL, importar database.sql por phpMyAdmin</span>
+<span class="c"># 4. copiar .env.example a .env y ajustar</span>
+app.baseURL = 'https://tudominio.com/'
+CI_ENVIRONMENT = production
+<span class="c"># 5. permisos 775 en writable/</span>
+<span class="c"># 6. abrir https://tudominio.com/setup</span>
+<span class="c"># 7. cron diario opcional</span>
+/usr/local/bin/php /home/USUARIO/rustpanel/spark panel:prune --days=180</pre>
+        </div>
+      </div>
+
+      <div style="margin-top:30px" class="cols">
+        <div>
+          <h3>Configurar el cliente RustDesk</h3>
+          <p class="muted small">Ajustes → Red → Servidor ID/Relay.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Campo</th><th>Valor</th></tr></thead>
+              <tbody>
+                <tr><td>Servidor de IDs</td><td>vacío (nodos públicos)</td></tr>
+                <tr><td>Servidor Relay</td><td>vacío</td></tr>
+                <tr><td><b>Servidor API</b></td><td><b>https://tudominio.com</b> (sin /api)</td></tr>
+                <tr><td>Key</td><td>vacío</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted" style="margin-top:10px">Luego inicia sesión en el cliente con un usuario del panel. El equipo aparece en Equipos y se descarga la libreta.</p>
+        </div>
+        <div>
+          <h3>Grupos en tres pasos</h3>
+          <ol class="muted small" style="padding-left:18px;line-height:1.9">
+            <li>Crea el grupo en <b>Grupos → Nuevo grupo</b>.</li>
+            <li>En <b>Gestionar → Equipos</b> marca los peers de tu libreta.</li>
+            <li>En <b>Gestionar → Compartir</b> elige usuario y permiso.</li>
+          </ol>
+          <p class="callout"><strong>Recuerda:</strong> el permiso del grupo sirve para organizar y compartir el catálogo. La sesión remota en sí sigue yendo por el túnel público y no se puede limitar desde aquí.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pruebas">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Pruebas</p>
+        <h2>Qué se probó y con qué</h2>
+        <p>El detalle está en <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/docs/PRUEBAS.md" rel="noopener">docs/PRUEBAS.md</a>. Resumen de lo ejecutado antes de publicar la v1.0.1:</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Prueba</th><th>Entorno</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td><b>Sintaxis PHP</b></td><td>112 archivos, PHP 8.5.13</td><td>0 errores</td></tr>
+            <tr><td><b>Sintaxis JS</b></td><td>11 archivos, Node 26.3.0</td><td>0 errores</td></tr>
+            <tr><td><b>API RustDesk</b></td><td><code>curl</code> con cliente 1.5.5+73, rutas legacy y nuevas</td><td>Respuestas según contrato</td></tr>
+            <tr><td><b>Panel en navegador</b></td><td>Chromium 1255 headless, 1440×900 y 390×844</td><td>Sin errores propios; único aviso, el beacon de Cloudflare bloqueado por CSP</td></tr>
+            <tr><td><b>Seguridad</b></td><td>Pruebas HTTP dirigidas</td><td>429 con mayúsculas, baúl aislado, logout seguro, 401 tras cambio de contraseña, 403/409 en grupos</td></tr>
+            <tr><td><b>Base de datos</b></td><td>MariaDB 11.8.10</td><td>Import limpio de <code>database.sql</code> + migraciones sobre base existente</td></tr>
+            <tr><td><b>Despliegue real</b></td><td>nginx (EnvKit) + Cloudflare, producción con CSP</td><td>Login, panel y API operativos</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:14px">No se probó en un cPanel Apache real, ni en Firefox/Safari, ni con clientes RustDesk anteriores a 1.5.5 en vivo (la libreta legacy se contrastó leyendo el código del cliente y del servidor de referencia).</p>
+    </div>
+  </section>
+
+  <section class="alt" id="seguridad">
+    <div class="wrap cols">
+      <div>
+        <p class="kicker">Seguridad</p>
+        <h2>Lo básico bien hecho</h2>
+        <p class="muted">Nada de florituras: lo que debería estar en cualquier panel que guarda credenciales.</p>
+        <ul class="checks">
+          <li><b>Contraseñas</b> con <code>password_hash</code> (Argon2id si está disponible) y mínimo 10 caracteres.</li>
+          <li><b>Tokens de API</b> aleatorios, guardados como SHA-256, con caducidad y revocación. Se revocan solos al cambiar la contraseña.</li>
+          <li><b>Login limitado</b> a 5 fallos por IP y usuario cada 15 minutos, normalizando mayúsculas.</li>
+          <li><b>CSRF</b> en todo el panel, cookie HttpOnly + SameSite=Lax, CSP y cabeceras en producción.</li>
+          <li><b>Baúl</b> cifrado con la clave de la app; cada secreto pertenece a su creador y el admin ve todos.</li>
+          <li><b>Límite en endpoints públicos</b> por UUID del equipo y tope por IP para que no se abuse rotando identificadores.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker">Comparativa</p>
+        <h2>Frente a otras opciones</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>lantongxue PHP</th><th>RustDesk Pro</th><th>RustPanel</th></tr></thead>
+            <tbody>
+              <tr><td><b>Stack</b></td><td>Yii2 (archivado)</td><td>Go, comercial</td><td>CodeIgniter 4.7</td></tr>
+              <tr><td><b>Cliente 1.5</b></td><td>Parcial</td><td>Sí</td><td>Sí (nueva + legacy)</td></tr>
+              <tr><td><b>Grupos</b></td><td>No</td><td>Sí</td><td>Catálogo y compartición</td></tr>
+              <tr><td><b>Baúl cifrado</b></td><td>No</td><td>Parcial</td><td>Sí</td></tr>
+              <tr><td><b>cPanel sin VPS</b></td><td>Sí</td><td>No (binario)</td><td>Sí</td></tr>
+              <tr><td><b>PWA</b></td><td>Básico</td><td>—</td><td>Sí, instalable</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:var(--text)">RustPanel</strong> · Web-PanelRustDesk-PHP v1.0.1 · MIT © 2026 David Almaraz
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP" rel="noopener">GitHub</a>
+      <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.0.1" rel="noopener">Release v1.0.1</a>
+      <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/docs/PRUEBAS.md" rel="noopener">Pruebas</a>
+      <a href="https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/blob/main/LICENSE" rel="noopener">Licencia</a>
+    </div>
+  </div>
+</footer>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Captura ampliada">
+  <button type="button" id="lbClose" aria-label="Cerrar">×</button>
+  <img src="" alt="">
+</div>
+
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  toggle.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  links.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); });
+  });
+
+  var lb = document.getElementById('lightbox');
+  var lbImg = lb.querySelector('img');
+  document.querySelectorAll('#gallery .gitem').forEach(function (fig) {
+    fig.addEventListener('click', function () {
+      var img = fig.querySelector('img');
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  function closeLb() { lb.classList.remove('open'); lbImg.src = ''; }
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
+})();
+</script>
+</body>
+</html>
