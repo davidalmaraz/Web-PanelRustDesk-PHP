@@ -10,8 +10,8 @@ No hay cambios de código funcional respecto a la v1.1.0 (mismo panel, misma API
 - **`vendor/` incluido en Git** (se quitó de `.gitignore`): CodeIgniter 4.7.7 y sus dependencias de
   producción fijadas por `composer.lock`, instaladas con `--no-dev --optimize-autoloader`.
   - Tamaño: **4,01 MB** (783 archivos).
-  - Paquetes: `codeigniter4/framework`, `laminas/laminas-escaper`, `psr/log`, `psr/simple-cache`,
-    `psr/container` y los archivos de Composer.
+  - Paquetes: `codeigniter4/framework`, `laminas/laminas-escaper` y `psr/log`, más los archivos
+    de autoload de Composer.
   - **Sin PHPUnit, Faker ni dependencias de desarrollo**, para que pese poco y no se actualice nada
     al instalar.
 - **Instalación sin Composer**:
