@@ -9,8 +9,8 @@ Repositorio: [`davidalmaraz/Web-PanelRustDesk-PHP`](https://github.com/davidalma
 </p>
 
 Enlaces útiles: [web del proyecto](https://davidalmaraz.github.io/Web-PanelRustDesk-PHP/) ·
-[vídeo demostrativo (42 s)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.0/rustpanel-demo.mp4) ·
-[release v1.1.0](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.1.0) ·
+[vídeo demostrativo (42 s)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.1/rustpanel-demo.mp4) ·
+[release v1.1.1](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/tag/v1.1.1) ·
 [pruebas realizadas](docs/PRUEBAS.md) · [especificación técnica](docs/ESPECIFICACION.md)
 
 ## De qué va esto
@@ -33,6 +33,8 @@ permisos reales por sesión, eso ya es RustDesk Server / Pro.
 Está hecho para funcionar en un cPanel normal de esos de 5–10 € al mes:
 
 - Solo necesita **PHP 8.2+** (con `intl`, `mbstring`, `mysqli`, `openssl`, `curl`) y **MySQL/MariaDB**.
+- El repo ya incluye `vendor/` con las dependencias de producción (≈4 MB, versiones fijadas por
+  `composer.lock`), así que no necesitas Composer ni ejecutar `composer install` para usarlo.
 - No usa Redis, colas, WebSockets, cron obligatorio ni procesos en segundo plano.
 - Se sube por FTP o Git, se importa `database.sql` por phpMyAdmin y se apunta el dominio a `public/`
   (o se usa el `.htaccess` de la raíz si no puedes mover el DocumentRoot).
@@ -136,7 +138,7 @@ Tomadas de una instalación de prueba con datos de ejemplo (las tienes todas en 
 
 Grabado a partir de capturas reales de la aplicación (42 s, 1280×720, sin audio):
 
-[![Ver el vídeo](docs/assets/video/poster.jpg)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.0/rustpanel-demo.mp4)
+[![Ver el vídeo](docs/assets/video/poster.jpg)](https://github.com/davidalmaraz/Web-PanelRustDesk-PHP/releases/download/v1.1.1/rustpanel-demo.mp4)
 
 También está en el repo: [`docs/assets/video/rustpanel-demo.mp4`](docs/assets/video/rustpanel-demo.mp4).
 
@@ -147,9 +149,12 @@ También está en el repo: [`docs/assets/video/rustpanel-demo.mp4`](docs/assets/
 ```bash
 git clone https://github.com/davidalmaraz/Web-PanelRustDesk-PHP.git
 cd Web-PanelRustDesk-PHP
-composer install
 cp .env.example .env          # Windows: copy .env.example .env
 ```
+
+> `vendor/` ya viene en el repositorio con las dependencias de producción (sin PHPUnit ni Faker).
+> No hace falta `composer install`. Si vas a desarrollar y quieres las herramientas de test:
+> `composer install` (instala también las dependencias de desarrollo).
 
 Edita `.env` (URL base, credenciales de la base de datos y `encryption.key`) y luego:
 
@@ -164,7 +169,7 @@ Entra en `http://localhost:8080/setup` y crea el administrador. También puedes 
 
 ### En cPanel
 
-1. Sube el proyecto (con `vendor/` si el hosting no tiene Composer; si lo tiene, `composer install --no-dev`).
+1. Sube el proyecto tal cual (ya incluye `vendor/` de producción; no necesitas Composer en el hosting).
 2. Apunta el dominio o subdominio a `public/`. Si no puedes cambiar el DocumentRoot, el `.htaccess` de
    la raíz reenvía a `public/` (en una subcarpeta tendrás que ajustar `RewriteBase`).
 3. Crea la base de datos y el usuario en cPanel e importa `database.sql` por phpMyAdmin.
@@ -262,6 +267,7 @@ Todo lo que está aquí se probó antes de publicar. El entorno exacto y la list
 | Protocolo RustDesk | `curl` contra el servidor, cliente RustDesk 1.5.5+73 | login, sysinfo, heartbeat, libreta legacy/nueva, tags, grupos, auditoría y logout responden según el contrato |
 | Panel en navegador | Chromium 1255 headless (Playwright/CDP), 1440×900 y 390×844 | login, dashboard, equipos, baúl (crear/revelar/borrar), libreta, grupos (crear/asignar/compartir/eliminar), usuarios, auditoría, ajustes, tema y PWA sin errores propios |
 | Seguridad | pruebas HTTP dirigidas | 6.º login fallido con mayúsculas → 429; usuario B no ve credenciales de A (404 al revelar); logout sin bearer no revoca; cambio de contraseña deja token viejo en 401; 403 en grupo ajeno; 409 en nombre duplicado; throttle 60/min por UUID y 429 al rotar UUIDs |
+| Clon sin Composer (v1.1.1) | copia limpia del repo con `vendor/` incluido (4,01 MB, 783 archivos, sin PHPUnit/Faker) | `php spark routes`, `/login`, `/i18n/es.js`, login real, `/panel` y `panel/api/stats` 200 sin ejecutar Composer |
 | Multiidioma | 7 idiomas × (472 claves de interfaz + 80 mensajes + 55 de validación) | paridad exacta de claves y placeholders; login, panel, `/i18n/*.js` y errores de API comprobados en los 7; `?lang=` y `default_language` probados |
 | Base de datos | MariaDB 11.8.10 | `database.sql` importado en base vacía + tres migraciones aplicadas sobre base existente |
 | Despliegue real | nginx + PHP de EnvKit detrás de Cloudflare, `.env` en production con CSP | login, panel y API funcionando en un dominio de pruebas (no incluido en el repo) |
@@ -287,7 +293,8 @@ app/
   Commands/          panel:admin, panel:prune
   Views/             layouts, login/setup, páginas del panel
 public/              docroot: assets, manifest, sw.js, offline.html, iconos
-docs/                especificación, grupos, pruebas y web del proyecto (GitHub Pages)
+vendor/              dependencias de producción incluidas (CodeIgniter 4, Laminas, PSR, Composer)
+docs/                especificación, grupos, i18n, pruebas y web del proyecto (GitHub Pages)
 database.sql         esquema completo para importar por phpMyAdmin
 ```
 

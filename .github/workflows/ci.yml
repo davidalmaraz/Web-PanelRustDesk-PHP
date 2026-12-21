@@ -21,8 +21,12 @@ jobs:
       - name: Validate composer.json
         run: composer validate --no-check-publish
 
-      - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Check bundled vendor
+        run: |
+          test -f vendor/autoload.php
+          test -f vendor/codeigniter4/framework/system/CodeIgniter.php
+          test ! -d vendor/phpunit
+          test ! -d vendor/fakerphp
 
-      - name: Lint PHP
+      - name: Lint PHP (app + public)
         run: find app public -name '*.php' -print0 | xargs -0 -n1 php -l

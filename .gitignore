@@ -84,7 +84,8 @@ phpunit
 #-------------------------
 # Composer
 #-------------------------
-vendor/
+# vendor/ se incluye en el repo (dependencias de produccion fijadas por composer.lock)
+# para clonar y ejecutar sin ejecutar 'composer install'.
 
 #-------------------------
 # IDE / Development Files

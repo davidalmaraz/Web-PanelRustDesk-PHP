@@ -145,3 +145,17 @@ Idiomas incluidos: `es` (por defecto), `en`, `zh` (chino simplificado), `ru`, `p
 | Capturas de la interfaz | Regeneradas en `es`; añadidas `dashboard-en.png`, `dashboard-zh.png`, `dashboard-ru.png` |
 
 Notas: los mensajes de validación de CodeIgniter se tradujeron creando `Validation.php` en `es`, `pt`, `de`, `fr`, `ru` y `zh` (el framework solo trae `en`). La API RustDesk mantiene el formato de respuesta; solo cambian los textos de error según `Accept-Language` (si no llega cabecera, usa `default_language` o `es`). No se probó la interfaz visualmente en los 7 idiomas (solo capturas en es, en, zh y ru) ni las traducciones pasaron revisión de un hablante nativo.
+
+## 8. Empaquetado con vendor incluido (v1.1.1)
+
+| Prueba | Resultado |
+|---|---|
+| `composer install --no-dev --optimize-autoloader` para preparar `vendor/` | 4,01 MB, 783 archivos; paquetes `codeigniter4`, `laminas`, `psr`, `composer`; sin `phpunit` ni `fakerphp`; 0 directorios `.git` dentro de `vendor/` |
+| `.gitignore` | La línea `vendor/` ya no existe; `git check-ignore vendor/autoload.php` no lo ignora |
+| `composer.lock` | Sin modificar; las versiones instaladas son las del lock (CodeIgniter 4.7.7) |
+| Copia limpia del repo en otra carpeta, **sin ejecutar Composer** | `php spark routes` carga las rutas (incluidas grupos e i18n); `GET /login` 200; `GET /i18n/es.js` 200 `application/javascript`; login real con admin → `GET /panel` 200; `GET /panel/api/stats` 200 `ok:true` |
+| `php -l` de los archivos propios (`app/` y `public/`) | 135 archivos, 0 errores (el `vendor/` incluido no se modifica) |
+| CI (`.github/workflows/ci.yml`) | Valida `composer.json`, comprueba `vendor/autoload.php` y la ausencia de PHPUnit/Faker, y hace `php -l`; ya no ejecuta `composer install` |
+
+Nota: el conteo de 135 archivos PHP y 13 JS de las secciones anteriores corresponde al código propio
+(`app/` y `public/`); `vendor/` suma 783 archivos de librerías de terceros que no se editan.

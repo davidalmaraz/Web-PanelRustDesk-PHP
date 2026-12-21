@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] — 2026-12-21
+
+- `vendor/` de producción incluido en el repositorio (4,01 MB, versiones fijadas por `composer.lock`,
+  sin PHPUnit/Faker): clonar y ejecutar sin `composer install`.
+- `.gitignore` deja de ignorar `vendor/`; README, web del proyecto y CI actualizados.
+
 ## [1.1.0] — 2026-12-19
 
 - Multiidioma completo con claves de CodeIgniter 4: español por defecto, inglés, chino simplificado,
